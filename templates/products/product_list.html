@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+
+{% block title %}Products | Craft Cove{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="card">
+        <h1>Discover handmade products</h1>
+        <form method="get" style="display:grid; gap:0.8rem; grid-template-columns:2fr 1fr auto;">
+            <div style="position:relative;">
+                <input id="smart-search-input" type="text" name="q" value="{{ request.GET.q }}" placeholder="AI search: type product, artisan, category..." autocomplete="off" />
+                <div id="smart-search-suggestions" style="display:none; position:absolute; top:100%; left:0; right:0; background:#fff; border:1px solid #e7d8c8; border-radius:10px; padding:0.4rem; margin-top:0.25rem; z-index:20; box-shadow:0 12px 24px rgba(0,0,0,0.09);"></div>
+            </div>
+            <select name="category">
+                <option value="">All categories</option>
+                {% for category in categories %}
+                    <option value="{{ category.slug }}" {% if request.GET.category == category.slug %}selected{% endif %}>{{ category.name }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-primary">Filter</button>
+        </form>
+    </div>
+
+    <div style="display:grid; gap:1rem; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); margin-top:1rem;">
+        {% for product in products %}
+            <article class="card" style="display:grid; gap:0.6rem;">
+                {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}" style="width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:10px;" />
+                {% endif %}
+                <h3 style="margin:0;">{{ product.name }}</h3>
+                <p style="margin:0; color:#6a6f73;">by <a href="{% url 'products:storefront' product.artisan.username %}">{{ product.artisan.username }}</a></p>
+                <p style="margin:0; font-weight:700;">KSh {{ product.price }}</p>
+                <a class="btn" href="{% url 'products:detail' product.slug %}">View product</a>
+                {% if not user.is_authenticated or user != product.artisan %}
+                    <form method="post" action="{% url 'orders:add_to_cart' product.slug %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="quantity" value="1" />
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}" />
+                        <button class="btn btn-primary" type="submit">Add to cart</button>
+                    </form>
+                {% endif %}
+                <form
+                    method="post"
+                    class="js-wishlist-toggle-form"
+                    data-add-url="{% url 'products:add_to_wishlist' product.slug %}"
+                    data-remove-url="{% url 'products:remove_from_wishlist' product.slug %}"
+                    data-in-wishlist="{% if product.id|stringformat:'s' in wishlist_ids %}true{% else %}false{% endif %}"
+                    action="{% if product.id|stringformat:'s' in wishlist_ids %}{% url 'products:remove_from_wishlist' product.slug %}{% else %}{% url 'products:add_to_wishlist' product.slug %}{% endif %}"
+                >
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}" />
+                    <button class="btn js-wishlist-toggle-button" type="submit">{% if product.id|stringformat:'s' in wishlist_ids %}Remove from wishlist{% else %}Add to wishlist{% endif %}</button>
+                </form>
+            </article>
+        {% empty %}
+            <p>No products found yet.</p>
+        {% endfor %}
+    </div>
+</section>
+<script>
+    (function () {
+        const input = document.getElementById('smart-search-input');
+        const box = document.getElementById('smart-search-suggestions');
+
+        if (input && box) {
+            let timer = null;
+            const hideBox = () => {
+                box.style.display = 'none';
+                box.innerHTML = '';
+            };
+
+            const renderSuggestions = (results) => {
+                if (!results.length) {
+                    hideBox();
+                    return;
+                }
+
+                box.innerHTML = results.map((item) => {
+                    const safeName = item.name.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                    const safeArtisan = item.artisan.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                    return `<a href="/products/${item.slug}/" style="display:block; padding:0.45rem; border-radius:8px; text-decoration:none; color:#1c1f21;"><strong>${safeName}</strong><br /><small>by ${safeArtisan} · KSh ${item.price}</small></a>`;
+                }).join('');
+                box.style.display = 'block';
+            };
+
+            input.addEventListener('input', () => {
+                const query = input.value.trim();
+                clearTimeout(timer);
+
+                if (!query) {
+                    hideBox();
+                    return;
+                }
+
+                timer = setTimeout(async () => {
+                    try {
+                        const response = await fetch(`/products/smart-search/?q=${encodeURIComponent(query)}`);
+                        if (!response.ok) {
+                            hideBox();
+                            return;
+                        }
+                        const payload = await response.json();
+                        if (!payload.ok) {
+                            hideBox();
+                            return;
+                        }
+                        renderSuggestions(payload.results || []);
+                    } catch (error) {
+                        hideBox();
+                    }
+                }, 180);
+            });
+
+            document.addEventListener('click', (event) => {
+                if (!box.contains(event.target) && event.target !== input) {
+                    hideBox();
+                }
+            });
+        }
+
+        const forms = document.querySelectorAll('.js-wishlist-toggle-form');
+        forms.forEach((form) => {
+            form.addEventListener('submit', async (event) => {
+                event.preventDefault();
+                const formData = new FormData(form);
+                const response = await fetch(form.action, {
+                    method: 'POST',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    window.location.reload();
+                    return;
+                }
+
+                const payload = await response.json();
+                if (!payload.ok) {
+                    window.location.reload();
+                    return;
+                }
+
+                const button = form.querySelector('.js-wishlist-toggle-button');
+                const inWishlist = Boolean(payload.in_wishlist);
+                form.dataset.inWishlist = inWishlist ? 'true' : 'false';
+                form.action = inWishlist ? form.dataset.removeUrl : form.dataset.addUrl;
+                if (button) {
+                    button.textContent = inWishlist ? 'Remove from wishlist' : 'Add to wishlist';
+                }
+            });
+        });
+    })();
+</script>
+{% endblock %}

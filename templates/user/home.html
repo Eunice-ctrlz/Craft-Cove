@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+
+{% block title %}Craft Cove | Handmade Marketplace{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="card">
+        <h1>Handmade crafts from local artisans</h1>
+        <p>
+            Craft Cove connects makers and customers through curated handmade products,
+            artisan storefronts, and trusted local commerce.
+        </p>
+        {% if not user.is_authenticated %}
+            <a class="btn btn-primary" href="{% url 'user:register' %}">Start as Artisan or Customer</a>
+        {% else %}
+            <a class="btn btn-primary" href="{% url 'user:profile' %}">Go to your profile</a>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

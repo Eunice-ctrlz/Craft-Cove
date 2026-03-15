@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}Craft Cove{% endblock %}</title>
+    <style>
+        :root {
+            --ink: #1c1f21;
+            --paper: #f7f4ee;
+            --accent: #c86b2a;
+            --accent-soft: #efc5a3;
+            --muted: #6a6f73;
+            --card: #ffffff;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+            color: var(--ink);
+            background:
+                radial-gradient(circle at 10% 10%, #fff8ef 0 15%, transparent 16%),
+                radial-gradient(circle at 90% 20%, #ffe9d7 0 18%, transparent 19%),
+                linear-gradient(180deg, #fdfaf4, var(--paper));
+            min-height: 100vh;
+        }
+
+        .container {
+            width: min(1100px, 92%);
+            margin: 0 auto;
+        }
+
+        .nav {
+            position: sticky;
+            top: 0;
+            backdrop-filter: blur(8px);
+            background: rgba(255, 255, 255, 0.85);
+            border-bottom: 1px solid #f1ded1;
+            z-index: 10;
+        }
+
+        .nav-inner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.85rem 0;
+            gap: 1rem;
+        }
+
+        .brand {
+            text-decoration: none;
+            color: var(--ink);
+            font-size: 1.25rem;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+        }
+
+        .links {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            flex-wrap: wrap;
+        }
+
+        .link,
+        .btn {
+            text-decoration: none;
+            padding: 0.5rem 0.8rem;
+            border-radius: 999px;
+            color: var(--ink);
+            border: 1px solid transparent;
+            transition: all 0.2s ease;
+        }
+
+        .link:hover { border-color: #e7cdb8; }
+
+        .btn {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: white;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-primary:hover { background: #ad5920; }
+
+        .messages {
+            margin: 1rem 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .messages li {
+            background: #fff7ef;
+            border-left: 4px solid var(--accent);
+            padding: 0.65rem 0.8rem;
+            margin-bottom: 0.5rem;
+            border-radius: 8px;
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 1.1rem;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.06);
+            border: 1px solid #f0e6dc;
+        }
+
+        .hero {
+            padding: 2.5rem 0 1.5rem;
+            animation: rise 0.5s ease both;
+        }
+
+        @keyframes rise {
+            from { transform: translateY(8px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        form { display: grid; gap: 0.9rem; }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 0.7rem;
+            border-radius: 8px;
+            border: 1px solid #d7d7d7;
+            font: inherit;
+        }
+
+        label { font-weight: 600; }
+
+        .grid-two {
+            display: grid;
+            gap: 1rem;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        @media (max-width: 760px) {
+            .grid-two { grid-template-columns: 1fr; }
+            .nav-inner { align-items: flex-start; flex-direction: column; }
+        }
+
+        .cc-toast-stack {
+            position: fixed;
+            right: 1rem;
+            bottom: 1rem;
+            display: grid;
+            gap: 0.5rem;
+            z-index: 1200;
+        }
+
+        .cc-toast {
+            background: #1f2427;
+            color: #fff;
+            border-radius: 10px;
+            padding: 0.65rem 0.8rem;
+            min-width: 240px;
+            max-width: 320px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            animation: ccFadeIn 0.22s ease;
+            font-size: 0.92rem;
+        }
+
+        .cc-toast.warn {
+            background: #824019;
+        }
+
+        .cc-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(19, 22, 24, 0.56);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1300;
+            padding: 1rem;
+        }
+
+        .cc-overlay.open {
+            display: flex;
+        }
+
+        .cc-modal {
+            width: min(460px, 96%);
+            background: #fff;
+            border-radius: 14px;
+            border: 1px solid #e4d2c2;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+            padding: 1rem;
+            animation: ccRise 0.2s ease;
+        }
+
+        .cc-modal h3 {
+            margin: 0 0 0.5rem;
+        }
+
+        .cc-modal p {
+            margin: 0 0 1rem;
+            color: #494f53;
+        }
+
+        .cc-modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.5rem;
+        }
+
+        @keyframes ccFadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes ccRise {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <nav class="nav">
+        <div class="container nav-inner">
+            <a class="brand" href="{% url 'user:home' %}">Craft Cove</a>
+            <div class="links">
+                <a class="link" href="{% url 'products:list' %}">Catalog</a>
+                <a class="link" href="{% url 'orders:cart' %}">Cart</a>
+                <a class="link" href="{% url 'products:wishlist' %}">Wishlist</a>
+                {% if user.is_authenticated %}
+                    <a class="link" href="{% url 'orders:history' %}">Orders</a>
+                    <a class="link" href="{% url 'user:dashboard' %}">Dashboard</a>
+                    <a class="link" href="{% url 'user:profile' %}">Profile</a>
+                    <form method="post" action="{% url 'user:logout' %}" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn">Logout</button>
+                    </form>
+                {% else %}
+                    <a class="link" href="{% url 'user:login' %}">Login</a>
+                    <a class="btn btn-primary" href="{% url 'user:register' %}">Join</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        {% if messages %}
+            <ul class="messages">
+                {% for message in messages %}
+                    <li>{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <div class="cc-toast-stack" id="cc-toast-stack"></div>
+
+    <div class="cc-overlay" id="cc-modal-overlay" aria-hidden="true">
+        <div class="cc-modal" role="dialog" aria-modal="true" aria-labelledby="cc-modal-title">
+            <h3 id="cc-modal-title">Notice</h3>
+            <p id="cc-modal-body"></p>
+            <div class="cc-modal-actions">
+                <button type="button" class="btn btn-primary" id="cc-modal-confirm" style="display:none;">Continue</button>
+                <button type="button" class="btn" id="cc-modal-close">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const toastStack = document.getElementById('cc-toast-stack');
+            const modalOverlay = document.getElementById('cc-modal-overlay');
+            const modalTitle = document.getElementById('cc-modal-title');
+            const modalBody = document.getElementById('cc-modal-body');
+            const modalClose = document.getElementById('cc-modal-close');
+            const modalConfirm = document.getElementById('cc-modal-confirm');
+            let confirmCallback = null;
+
+            function showToast(message, variant) {
+                if (!toastStack || !message) {
+                    return;
+                }
+
+                const toast = document.createElement('div');
+                toast.className = `cc-toast ${variant || ''}`.trim();
+                toast.textContent = message;
+                toastStack.appendChild(toast);
+
+                window.setTimeout(() => {
+                    toast.remove();
+                }, 2800);
+            }
+
+            function showModal(title, message) {
+                if (!modalOverlay || !modalTitle || !modalBody) {
+                    return;
+                }
+
+                modalTitle.textContent = title || 'Notice';
+                modalBody.textContent = message || '';
+                if (modalConfirm) {
+                    modalConfirm.style.display = 'none';
+                    modalConfirm.textContent = 'Continue';
+                }
+                if (modalClose) {
+                    modalClose.textContent = 'Close';
+                }
+                confirmCallback = null;
+                modalOverlay.classList.add('open');
+                modalOverlay.setAttribute('aria-hidden', 'false');
+            }
+
+            function showConfirm(title, message, options) {
+                showModal(title, message);
+                if (!modalConfirm || !modalClose) {
+                    return;
+                }
+
+                modalConfirm.style.display = 'inline-block';
+                modalConfirm.textContent = (options && options.confirmLabel) || 'Continue';
+                modalClose.textContent = (options && options.cancelLabel) || 'Stay in cart';
+                confirmCallback = options && typeof options.onConfirm === 'function' ? options.onConfirm : null;
+            }
+
+            function closeModal() {
+                if (!modalOverlay) {
+                    return;
+                }
+                modalOverlay.classList.remove('open');
+                modalOverlay.setAttribute('aria-hidden', 'true');
+            }
+
+            if (modalClose) {
+                modalClose.addEventListener('click', closeModal);
+            }
+
+            if (modalConfirm) {
+                modalConfirm.addEventListener('click', function () {
+                    const callback = confirmCallback;
+                    closeModal();
+                    if (callback) {
+                        callback();
+                    }
+                });
+            }
+
+            if (modalOverlay) {
+                modalOverlay.addEventListener('click', function (event) {
+                    if (event.target === modalOverlay) {
+                        closeModal();
+                    }
+                });
+            }
+
+            window.CraftCoveUI = {
+                showToast,
+                showModal,
+                showConfirm
+            };
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block title %}Checkout | Craft Cove{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="grid-two">
+        <div class="card">
+            <h2>Order summary</h2>
+            <ul style="padding-left:1rem;">
+                {% for item in items %}
+                    <li>{{ item.product.name }} - {{ item.quantity }} x KSh {{ item.product.price }}</li>
+                {% endfor %}
+            </ul>
+            <p><strong>Total:</strong> KSh {{ cart_total }}</p>
+        </div>
+
+        <div class="card">
+            <h2>Daraja STK payment</h2>
+            <p>Enter your M-Pesa number in format 2547XXXXXXXX.</p>
+            <form method="post">
+                {% csrf_token %}
+                <label for="phone_number">Phone Number</label>
+                <input id="phone_number" name="phone_number" required />
+                <button type="submit" class="btn btn-primary">Place order and request STK push</button>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

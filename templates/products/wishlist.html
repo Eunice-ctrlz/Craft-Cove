@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block title %}Wishlist | Craft Cove{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="card">
+        <h2>Your wishlist</h2>
+        <p>Saved products are kept in your browser session.</p>
+    </div>
+
+    <div style="display:grid; gap:1rem; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); margin-top:1rem;">
+        {% for product in products %}
+            <article class="card wishlist-row" style="display:grid; gap:0.6rem;">
+                {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}" style="width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:10px;" />
+                {% endif %}
+                <h3 style="margin:0;">{{ product.name }}</h3>
+                <p style="margin:0; color:#6a6f73;">by {{ product.artisan.username }}</p>
+                <p style="margin:0; font-weight:700;">KSh {{ product.price }}</p>
+                <div style="display:grid; gap:0.4rem;">
+                    <a class="btn" href="{% url 'products:detail' product.slug %}">View product</a>
+                    <form method="post" action="{% url 'orders:add_to_cart' product.slug %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="quantity" value="1" />
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}" />
+                        <button class="btn btn-primary" type="submit">Add to cart</button>
+                    </form>
+                    <form method="post" class="js-remove-wishlist-form" action="{% url 'products:remove_from_wishlist' product.slug %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}" />
+                        <button class="btn" type="submit">Remove</button>
+                    </form>
+                </div>
+            </article>
+        {% empty %}
+            <p>No wishlist items yet. Browse the catalog and save products you love.</p>
+        {% endfor %}
+    </div>
+</section>
+{% if products %}
+<script>
+    (function () {
+        const forms = document.querySelectorAll('.js-remove-wishlist-form');
+        forms.forEach((form) => {
+            form.addEventListener('submit', async (event) => {
+                event.preventDefault();
+                const formData = new FormData(form);
+                const response = await fetch(form.action, {
+                    method: 'POST',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    window.location.reload();
+                    return;
+                }
+
+                const payload = await response.json();
+                if (!payload.ok) {
+                    window.location.reload();
+                    return;
+                }
+
+                const row = form.closest('.wishlist-row');
+                if (row) {
+                    row.remove();
+                }
+
+                if (!document.querySelector('.wishlist-row')) {
+                    window.location.reload();
+                }
+            });
+        });
+    })();
+</script>
+{% endif %}
+{% endblock %}

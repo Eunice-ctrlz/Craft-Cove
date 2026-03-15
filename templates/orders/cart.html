@@ -1,0 +1,223 @@
+{% extends 'base.html' %}
+
+{% block title %}Your Cart | Craft Cove{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="card">
+        <h2>Your cart</h2>
+        <div style="margin:0.7rem 0 1rem; padding:0.8rem; border:1px dashed #dcb18e; border-radius:10px; background:#fff8f2;">
+            <h3 style="margin-top:0;">Shopping budget</h3>
+            <p style="margin:0.3rem 0 0.6rem;">Set your max budget before checkout. You will get a popup once your cart reaches this limit.</p>
+            <form method="post" action="{% url 'orders:set_budget_limit' %}" style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
+                {% csrf_token %}
+                <input type="number" step="0.01" min="1" name="budget_limit" placeholder="Budget in KSh" value="{% if budget_limit %}{{ budget_limit }}{% endif %}" style="max-width:180px;" required />
+                <button class="btn" type="submit">Save budget</button>
+            </form>
+            {% if budget_limit %}
+                <p style="margin:0.55rem 0 0;"><strong>Current budget:</strong> KSh {{ budget_limit }}</p>
+                <form method="post" action="{% url 'orders:clear_budget_limit' %}" style="margin-top:0.45rem;">
+                    {% csrf_token %}
+                    <button class="btn" type="submit">Clear budget</button>
+                </form>
+            {% endif %}
+        </div>
+        {% if items %}
+            <div style="display:grid; gap:0.7rem;">
+                {% for item in items %}
+                    <div class="cart-row" data-product-id="{{ item.product.id }}" style="display:flex; justify-content:space-between; gap:0.8rem; flex-wrap:wrap; border-bottom:1px solid #ececec; padding-bottom:0.6rem;">
+                        <div>
+                            <strong>{{ item.product.name }}</strong><br />
+                            Qty: {{ item.quantity }} x KSh {{ item.product.price }}
+                        </div>
+                        <div>
+                            <strong>KSh <span class="line-subtotal">{{ item.subtotal }}</span></strong>
+                            <form method="post" action="{% url 'orders:update_cart_item_quantity' item.product.slug %}" class="js-cart-qty-form" style="margin-top:0.3rem; display:flex; gap:0.4rem; align-items:center;">
+                                {% csrf_token %}
+                                <button class="btn" type="submit" name="quantity" value="{{ item.quantity|add:'-1' }}">-</button>
+                                <input class="js-qty-input" type="number" name="quantity" min="1" max="{{ item.product.stock_quantity }}" value="{{ item.quantity }}" style="width:78px;" />
+                                <button class="btn" type="submit">Update</button>
+                                <button class="btn" type="submit" name="quantity" value="{{ item.quantity|add:'1' }}">+</button>
+                            </form>
+                            <form method="post" action="{% url 'orders:remove_cart_item' item.product.slug %}" class="js-cart-remove-form" style="margin-top:0.3rem;">
+                                {% csrf_token %}
+                                <button class="btn" type="submit">Remove</button>
+                            </form>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+            <p style="margin-top:1rem;"><strong>Total:</strong> KSh <span id="cart-total-value">{{ cart_total }}</span></p>
+            <div style="display:flex; align-items:center; gap:0.55rem; flex-wrap:wrap;">
+                <a
+                    id="checkout-link"
+                    class="btn btn-primary"
+                    href="{% url 'orders:checkout' %}"
+                    data-budget-reached="{{ budget_reached|yesno:'true,false' }}"
+                    data-budget-limit="{% if budget_limit %}{{ budget_limit }}{% endif %}"
+                >Proceed to checkout</a>
+                <span
+                    id="over-budget-badge"
+                    style="padding:0.35rem 0.55rem; border-radius:999px; border:1px solid #d36f33; background:#fff1e6; color:#8a3f12; font-size:0.82rem; font-weight:700;"
+                    {% if not budget_reached %}hidden{% endif %}
+                >Over budget</span>
+            </div>
+        {% else %}
+            <p>Your cart is empty.</p>
+            <a class="btn" href="{% url 'products:list' %}">Browse catalog</a>
+        {% endif %}
+    </div>
+</section>
+{% if items %}
+<script>
+    (function () {
+        const forms = document.querySelectorAll('.js-cart-qty-form');
+        const removeForms = document.querySelectorAll('.js-cart-remove-form');
+        const totalEl = document.getElementById('cart-total-value');
+        const checkoutLink = document.getElementById('checkout-link');
+        const overBudgetBadge = document.getElementById('over-budget-badge');
+
+        function parseMoney(value) {
+            if (!value) {
+                return 0;
+            }
+            const cleaned = String(value).replace(/,/g, '').trim();
+            const parsed = Number.parseFloat(cleaned);
+            return Number.isNaN(parsed) ? 0 : parsed;
+        }
+
+        function updateBudgetState(cartTotalText) {
+            if (!checkoutLink) {
+                return;
+            }
+
+            const budgetLimit = parseMoney(checkoutLink.dataset.budgetLimit);
+            if (!budgetLimit) {
+                checkoutLink.dataset.budgetReached = 'false';
+                if (overBudgetBadge) {
+                    overBudgetBadge.style.display = 'none';
+                }
+                return;
+            }
+
+            const total = parseMoney(cartTotalText);
+            const reached = total >= budgetLimit;
+            checkoutLink.dataset.budgetReached = reached ? 'true' : 'false';
+            if (overBudgetBadge) {
+                overBudgetBadge.style.display = reached ? 'inline-block' : 'none';
+            }
+        }
+
+        async function submitCartForm(form, submitter) {
+            const formData = new FormData(form);
+            if (submitter && submitter.name) {
+                formData.set(submitter.name, submitter.value);
+            }
+
+            const response = await fetch(form.action, {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: formData
+            });
+
+            if (!response.ok) {
+                window.location.reload();
+                return null;
+            }
+
+            const payload = await response.json();
+            if (!payload.ok) {
+                window.location.reload();
+                return null;
+            }
+
+            return payload;
+        }
+
+        function applyCartPayload(form, payload) {
+            const row = form.closest('.cart-row');
+            if (payload.removed && row) {
+                row.remove();
+            } else if (row) {
+                const qtyInput = row.querySelector('.js-qty-input');
+                const subtotalEl = row.querySelector('.line-subtotal');
+                if (qtyInput && payload.quantity !== undefined) {
+                    qtyInput.value = payload.quantity;
+                }
+                if (subtotalEl && payload.line_subtotal !== undefined) {
+                    subtotalEl.textContent = payload.line_subtotal;
+                }
+            }
+
+            if (totalEl && payload.cart_total !== undefined) {
+                totalEl.textContent = payload.cart_total;
+                updateBudgetState(payload.cart_total);
+            }
+
+            if (!document.querySelector('.cart-row')) {
+                window.location.reload();
+            }
+        }
+
+        forms.forEach((form) => {
+            form.addEventListener('submit', async (event) => {
+                event.preventDefault();
+
+                const submitter = event.submitter;
+                const payload = await submitCartForm(form, submitter);
+                if (!payload) {
+                    return;
+                }
+                applyCartPayload(form, payload);
+            });
+        });
+
+        removeForms.forEach((form) => {
+            form.addEventListener('submit', async (event) => {
+                event.preventDefault();
+                const payload = await submitCartForm(form, event.submitter);
+                if (!payload) {
+                    return;
+                }
+                applyCartPayload(form, payload);
+            });
+        });
+
+        if (checkoutLink) {
+            updateBudgetState(totalEl ? totalEl.textContent : '0');
+            checkoutLink.addEventListener('click', function (event) {
+                const budgetReached = checkoutLink.dataset.budgetReached === 'true';
+                if (!budgetReached) {
+                    return;
+                }
+
+                event.preventDefault();
+                const budgetLimit = checkoutLink.dataset.budgetLimit || 'your limit';
+                const continueToCheckout = function () {
+                    window.location.href = checkoutLink.href;
+                };
+
+                if (window.CraftCoveUI && window.CraftCoveUI.showConfirm) {
+                    window.CraftCoveUI.showConfirm(
+                        'Budget Limit Reached',
+                        `Your cart has reached or exceeded your budget (KSh ${budgetLimit}). Do you still want to continue to checkout?`,
+                        {
+                            confirmLabel: 'Continue to checkout',
+                            cancelLabel: 'Stay in cart',
+                            onConfirm: continueToCheckout
+                        }
+                    );
+                } else {
+                    const yes = window.confirm('Your cart has reached your budget limit. Continue to checkout?');
+                    if (yes) {
+                        continueToCheckout();
+                    }
+                }
+            });
+        }
+    })();
+</script>
+{% endif %}
+{% endblock %}

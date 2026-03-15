@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block title %}Order #{{ order.id }} | Craft Cove{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="grid-two">
+        <div class="card">
+            <h2>Order #{{ order.id }}</h2>
+            <p><strong>Status:</strong> {{ order.status|title }}</p>
+            <p><strong>Total:</strong> KSh {{ order.total_amount }}</p>
+            <p><strong>Created:</strong> {{ order.created_at }}</p>
+            {% if artisan_can_manage %}
+                <p><a class="btn" href="{% url 'orders:artisan_queue' %}">Back to artisan queue</a></p>
+                <form method="post" action="{% url 'orders:update_status' order.id %}" style="display:grid; gap:0.6rem; max-width:320px;">
+                    {% csrf_token %}
+                    <label for="status">Update order status</label>
+                    <select id="status" name="status">
+                        {% for status in allowed_statuses %}
+                            <option value="{{ status }}">{{ status|title }}</option>
+                        {% endfor %}
+                    </select>
+                    <button class="btn btn-primary" type="submit">Save status</button>
+                </form>
+            {% endif %}
+            <h3>Items</h3>
+            <ul style="padding-left:1rem;">
+                {% for item in order.items.all %}
+                    <li>{{ item.product.name }} - {{ item.quantity }} x KSh {{ item.price_at_purchase }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="card">
+            <h3>Payments</h3>
+            <ul style="padding-left:1rem;">
+                {% for payment in order.payments.all %}
+                    <li>
+                        {{ payment.provider|upper }} - {{ payment.status|title }}<br />
+                        {{ payment.response_description }}
+                        {% if payment.mpesa_receipt_number %}<br />Receipt: {{ payment.mpesa_receipt_number }}{% endif %}
+                    </li>
+                {% empty %}
+                    <li>No payment records yet.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</section>
+{% endblock %}

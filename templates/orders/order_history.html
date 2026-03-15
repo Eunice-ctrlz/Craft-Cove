@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block title %}Order History | Craft Cove{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="card">
+        <h2>Your orders</h2>
+        <ul style="padding-left:1rem;">
+            {% for order in orders %}
+                <li>
+                    <a href="{% url 'orders:detail' order.id %}">Order #{{ order.id }}</a>
+                    - {{ order.status|title }} - KSh {{ order.total_amount }}
+                </li>
+            {% empty %}
+                <li>You have not placed any orders yet.</li>
+            {% endfor %}
+        </ul>
+    </div>
+</section>
+{% endblock %}

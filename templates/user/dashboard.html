@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard | Craft Cove{% endblock %}
+
+{% block content %}
+<section class="hero">
+    {% if dashboard_type == 'artisan' %}
+        <div class="grid-two">
+            <div class="card">
+                <h2>Artisan performance</h2>
+                <p><strong>Orders this week:</strong> {{ orders_this_week }}</p>
+                <p><strong>Paid orders:</strong> {{ paid_orders }}</p>
+                <p><strong>Units committed this week:</strong> {{ units_this_week }}</p>
+                <p><strong>Weekly capacity:</strong> {{ weekly_capacity }}</p>
+                <p><strong>Capacity utilization:</strong> {{ utilization }}%</p>
+            </div>
+            <div class="card">
+                <h3>Recent order items</h3>
+                <ul style="padding-left:1rem;">
+                    {% for item in recent_items %}
+                        <li>
+                            Order #{{ item.order.id }} - {{ item.product.name }}
+                            ({{ item.quantity }} units, {{ item.order.status|title }})
+                        </li>
+                    {% empty %}
+                        <li>No recent orders yet.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    {% elif dashboard_type == 'admin' %}
+        <div class="grid-two">
+            <div class="card">
+                <h2>Admin marketplace metrics</h2>
+                <p><strong>Orders this week:</strong> {{ orders_this_week }}</p>
+                <p><strong>Pending payments:</strong> {{ pending_payments }}</p>
+                <p><strong>Failed payments:</strong> {{ failed_payments }}</p>
+            </div>
+            <div class="card">
+                <h3>Top artisans this week</h3>
+                <ul style="padding-left:1rem;">
+                    {% for artisan in top_artisans %}
+                        <li>
+                            {{ artisan.artisan__username }} - {{ artisan.total_units }} units
+                            ({{ artisan.total_orders }} orders)
+                        </li>
+                    {% empty %}
+                        <li>No artisan activity yet.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

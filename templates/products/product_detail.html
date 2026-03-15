@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ product.name }} | Craft Cove{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="grid-two">
+        <div class="card">
+            {% if product.image %}
+                <img src="{{ product.image.url }}" alt="{{ product.name }}" style="width:100%; border-radius:10px;" />
+            {% endif %}
+            <h2>{{ product.name }}</h2>
+            <p>{{ product.description }}</p>
+            <p><strong>Price:</strong> KSh {{ product.price }}</p>
+            <p><strong>Available stock:</strong> {{ product.stock_quantity }}</p>
+            <p><strong>Artisan:</strong> <a href="{% url 'products:storefront' product.artisan.username %}">{{ product.artisan.username }}</a></p>
+            {% if can_edit %}
+                <a class="btn" href="{% url 'products:edit' product.slug %}">Edit product</a>
+            {% else %}
+                <form method="post" action="{% url 'orders:add_to_cart' product.slug %}" style="margin-top:0.8rem; display:grid; gap:0.6rem; max-width:280px;">
+                    {% csrf_token %}
+                    <label for="quantity">Quantity</label>
+                    <input id="quantity" type="number" min="1" max="{{ product.stock_quantity }}" name="quantity" value="1" />
+                    <input type="hidden" name="next" value="{{ request.path }}" />
+                    <button class="btn btn-primary" type="submit">Add to cart</button>
+                </form>
+                <form
+                    method="post"
+                    class="js-wishlist-toggle-form"
+                    data-add-url="{% url 'products:add_to_wishlist' product.slug %}"
+                    data-remove-url="{% url 'products:remove_from_wishlist' product.slug %}"
+                    data-in-wishlist="{% if is_in_wishlist %}true{% else %}false{% endif %}"
+                    action="{% if is_in_wishlist %}{% url 'products:remove_from_wishlist' product.slug %}{% else %}{% url 'products:add_to_wishlist' product.slug %}{% endif %}"
+                    style="margin-top:0.8rem; max-width:280px;"
+                >
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.path }}" />
+                    <button class="btn js-wishlist-toggle-button" type="submit">{% if is_in_wishlist %}Remove from wishlist{% else %}Add to wishlist{% endif %}</button>
+                </form>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <h3>Customer reviews</h3>
+            <ul style="padding-left:1rem;">
+                {% for review in reviews %}
+                    <li>
+                        <strong>{{ review.user.username }}</strong> - {{ review.rating }}/5<br />
+                        {{ review.comment }}
+                    </li>
+                {% empty %}
+                    <li>No reviews yet.</li>
+                {% endfor %}
+            </ul>
+
+            {% if user.is_authenticated %}
+                <h4>Add your review</h4>
+                <form method="post" action="{% url 'products:add_review' product.slug %}">
+                    {% csrf_token %}
+                    {{ review_form.as_p }}
+                    <button class="btn btn-primary" type="submit">Submit review</button>
+                </form>
+            {% else %}
+                <p><a href="{% url 'user:login' %}">Sign in</a> to review this product.</p>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% if not can_edit %}
+<script>
+    (function () {
+        const form = document.querySelector('.js-wishlist-toggle-form');
+        if (!form) {
+            return;
+        }
+
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const formData = new FormData(form);
+            const response = await fetch(form.action, {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: formData
+            });
+
+            if (!response.ok) {
+                window.location.reload();
+                return;
+            }
+
+            const payload = await response.json();
+            if (!payload.ok) {
+                window.location.reload();
+                return;
+            }
+
+            const button = form.querySelector('.js-wishlist-toggle-button');
+            const inWishlist = Boolean(payload.in_wishlist);
+            form.dataset.inWishlist = inWishlist ? 'true' : 'false';
+            form.action = inWishlist ? form.dataset.removeUrl : form.dataset.addUrl;
+            if (button) {
+                button.textContent = inWishlist ? 'Remove from wishlist' : 'Add to wishlist';
+            }
+        });
+    })();
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block title %}Profile | Craft Cove{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="grid-two">
+        <div class="card">
+            <h2>Account</h2>
+            <p><strong>Username:</strong> {{ request.user.username }}</p>
+            <p><strong>Email:</strong> {{ request.user.email }}</p>
+            <p><strong>Role:</strong> {{ role|title }}</p>
+            {% if role == 'artisan' %}
+                <p><a class="btn" href="{% url 'user:dashboard' %}">Open dashboard</a></p>
+                <p><a class="btn" href="{% url 'orders:artisan_queue' %}">Manage artisan orders</a></p>
+                <p><a class="btn" href="{% url 'products:storefront' request.user.username %}">View storefront</a></p>
+                <p><a class="btn btn-primary" href="{% url 'products:create' %}">Create product</a></p>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <h2>Profile details</h2>
+            <form method="post">
+                {% csrf_token %}
+                {{ profile_form.as_p }}
+                <button type="submit" class="btn btn-primary">Save profile</button>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

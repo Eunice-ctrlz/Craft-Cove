@@ -1,0 +1,21 @@
+{
+  "name": "Craft Cove",
+  "short_name": "CraftCove",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FBF7F0",
+  "theme_color": "#2D1E0F",
+  "description": "Your marketplace for artisan crafts.",
+  "icons": [
+    {
+      "src": "/static/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/static/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

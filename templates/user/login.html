@@ -2,15 +2,235 @@
 
 {% block title %}Login | Craft Cove{% endblock %}
 
+{% block extra_css %}
+<style>
+    .auth-page {
+        background: var(--bg-dark);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .auth-page::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-image: url('https://images.pexels.com/photos/235985/pexels-photo-235985.jpeg?auto=compress&w=1920');
+        background-size: cover;
+        background-position: center;
+        opacity: 0.1;
+        mix-blend-mode: overlay;
+    }
+
+    .auth-container {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        max-width: 480px;
+    }
+
+    .auth-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 3rem;
+        box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+    }
+
+    .auth-header {
+        text-align: center;
+        margin-bottom: 2.5rem;
+    }
+
+    .auth-logo {
+        width: 60px;
+        height: 60px;
+        background: var(--accent);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+        font-size: 1.8rem;
+    }
+
+    .auth-title {
+        font-family: var(--font-heading);
+        font-size: 2rem;
+        font-weight: 300;
+        color: var(--text-primary);
+        margin: 0;
+        letter-spacing: .05em;
+    }
+
+    .auth-title strong {
+        font-weight: 700;
+        color: var(--accent);
+    }
+
+    .auth-subtitle {
+        color: var(--text-secondary);
+        margin-top: .5rem;
+        font-size: .95rem;
+    }
+
+    /* Form Styles */
+    .auth-form {
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: .5rem;
+    }
+
+    .form-group label {
+        font-family: var(--font-heading);
+        font-size: .75rem;
+        font-weight: 700;
+        letter-spacing: .15em;
+        text-transform: uppercase;
+        color: var(--text-secondary);
+    }
+
+    .form-group input {
+        padding: 1rem 1.25rem;
+        background: var(--bg-dark);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        color: var(--text-primary);
+        font-family: var(--font-body);
+        font-size: 1rem;
+        transition: all .2s ease;
+    }
+
+    .form-group input:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(212, 133, 61, 0.1);
+    }
+
+    .form-group input::placeholder {
+        color: var(--text-muted);
+    }
+
+    .btn-submit {
+        padding: 1rem 2rem;
+        background: var(--accent);
+        border: none;
+        border-radius: 10px;
+        font-family: var(--font-heading);
+        font-size: .9rem;
+        font-weight: 700;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+        color: var(--bg-dark);
+        cursor: pointer;
+        transition: all .3s ease;
+        margin-top: .5rem;
+    }
+
+    .btn-submit:hover {
+        background: var(--accent-hover);
+        transform: translateY(-2px);
+        box-shadow: 0 10px 30px rgba(212, 133, 61, 0.3);
+    }
+
+    .auth-footer {
+        text-align: center;
+        margin-top: 2rem;
+        padding-top: 2rem;
+        border-top: 1px solid var(--border);
+    }
+
+    .auth-footer p {
+        color: var(--text-secondary);
+        margin: 0;
+    }
+
+    .auth-footer a {
+        color: var(--accent);
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .auth-footer a:hover {
+        text-decoration: underline;
+    }
+
+    /* Error Messages */
+    .errorlist {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .errorlist li {
+        padding: .75rem 1rem;
+        background: rgba(231, 76, 60, 0.1);
+        border: 1px solid #E74C3C;
+        border-radius: 8px;
+        color: #E74C3C;
+        font-size: .9rem;
+    }
+
+    .helptext {
+        font-size: .8rem;
+        color: var(--text-muted);
+        margin-top: .25rem;
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<section class="hero">
-    <div class="card" style="max-width:560px; margin:0 auto;">
-        <h2>Welcome back</h2>
-        <form method="post">
-            {% csrf_token %}
-            {{ form.as_p }}
-            <button type="submit" class="btn btn-primary">Sign in</button>
-        </form>
+<div class="auth-page">
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="auth-logo">◆</div>
+                <h1 class="auth-title">Welcome <strong>Back</strong></h1>
+                <p class="auth-subtitle">Sign in to continue your artisan journey</p>
+            </div>
+
+            <form method="post" class="auth-form">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                <div class="form-group">
+                    {{ form.non_field_errors }}
+                </div>
+                {% endif %}
+
+                <div class="form-group">
+                    <label for="{{ form.username.id_for_label }}">Username</label>
+                    {{ form.username }}
+                    {% if form.username.errors %}
+                        {{ form.username.errors }}
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.password.id_for_label }}">Password</label>
+                    {{ form.password }}
+                    {% if form.password.errors %}
+                        {{ form.password.errors }}
+                    {% endif %}
+                </div>
+
+                <button type="submit" class="btn-submit">Sign In</button>
+            </form>
+
+            <div class="auth-footer">
+                <p>Don't have an account? <a href="{% url 'user:register' %}">Create one</a></p>
+            </div>
+        </div>
     </div>
-</section>
+</div>
 {% endblock %}

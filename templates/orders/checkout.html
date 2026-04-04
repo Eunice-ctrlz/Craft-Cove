@@ -2,29 +2,291 @@
 
 {% block title %}Checkout | Craft Cove{% endblock %}
 
+{% block extra_css %}
+<style>
+    .checkout-page {
+        background: var(--bg-dark);
+        min-height: 100vh;
+        padding: 4rem 0;
+    }
+
+    .checkout-container {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 0 2rem;
+    }
+
+    .page-header {
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+
+    .page-title {
+        font-family: var(--font-heading);
+        font-size: 2.5rem;
+        font-weight: 300;
+        color: var(--text-primary);
+        letter-spacing: .1em;
+        text-transform: uppercase;
+        margin: 0;
+    }
+
+    .page-title strong {
+        font-weight: 700;
+        color: var(--accent);
+    }
+
+    .checkout-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+    }
+
+    /* Cards */
+    .checkout-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 2rem;
+    }
+
+    .card-header {
+        display: flex;
+        align-items: center;
+        gap: .75rem;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .card-icon {
+        width: 44px;
+        height: 44px;
+        background: var(--accent);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.3rem;
+    }
+
+    .card-title {
+        font-family: var(--font-heading);
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin: 0;
+    }
+
+    /* Order Summary */
+    .order-items {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .order-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem;
+        background: var(--bg-dark);
+        border-radius: 8px;
+    }
+
+    .order-item-info h4 {
+        font-family: var(--font-heading);
+        font-size: .95rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin: 0 0 .25rem;
+    }
+
+    .order-item-qty {
+        font-size: .85rem;
+        color: var(--text-muted);
+    }
+
+    .order-item-price {
+        font-family: var(--font-heading);
+        font-weight: 700;
+        color: var(--accent);
+    }
+
+    .order-total {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 1.5rem;
+        border-top: 2px solid var(--border);
+    }
+
+    .order-total-label {
+        font-family: var(--font-heading);
+        font-size: 1.1rem;
+        font-weight: 300;
+        color: var(--text-primary);
+    }
+
+    .order-total-value {
+        font-family: var(--font-heading);
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: var(--accent);
+    }
+
+    /* Payment Form */
+    .payment-info {
+        background: var(--bg-dark);
+        border-radius: 8px;
+        padding: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .payment-info p {
+        margin: 0;
+        color: var(--text-secondary);
+        font-size: .9rem;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+        display: block;
+        font-family: var(--font-heading);
+        font-size: .75rem;
+        font-weight: 700;
+        letter-spacing: .15em;
+        text-transform: uppercase;
+        color: var(--text-secondary);
+        margin-bottom: .5rem;
+    }
+
+    .form-group input {
+        width: 100%;
+        padding: 1rem 1.25rem;
+        background: var(--bg-dark);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        color: var(--text-primary);
+        font-family: var(--font-heading);
+        font-size: 1rem;
+        transition: all .2s ease;
+    }
+
+    .form-group input:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(212, 133, 61, 0.1);
+    }
+
+    .form-hint {
+        font-size: .8rem;
+        color: var(--text-muted);
+        margin-top: .5rem;
+    }
+
+    .btn-place-order {
+        width: 100%;
+        padding: 1.25rem;
+        background: var(--accent);
+        border: none;
+        border-radius: 8px;
+        font-family: var(--font-heading);
+        font-size: .9rem;
+        font-weight: 700;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+        color: var(--bg-dark);
+        cursor: pointer;
+        transition: all .3s ease;
+    }
+
+    .btn-place-order:hover {
+        background: var(--accent-hover);
+        transform: translateY(-2px);
+        box-shadow: 0 10px 30px rgba(212, 133, 61, 0.3);
+    }
+
+    /* Security Badge */
+    .security-badge {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: .5rem;
+        margin-top: 1.5rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--border);
+        color: var(--text-muted);
+        font-size: .85rem;
+    }
+
+    @media (max-width: 900px) {
+        .checkout-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<section class="hero">
-    <div class="grid-two">
-        <div class="card">
-            <h2>Order summary</h2>
-            <ul style="padding-left:1rem;">
-                {% for item in items %}
-                    <li>{{ item.product.name }} - {{ item.quantity }} x KSh {{ item.product.price }}</li>
-                {% endfor %}
-            </ul>
-            <p><strong>Total:</strong> KSh {{ cart_total }}</p>
+<div class="checkout-page">
+    <div class="checkout-container">
+        <div class="page-header">
+            <h1 class="page-title">Secure <strong>Checkout</strong></h1>
         </div>
 
-        <div class="card">
-            <h2>Daraja STK payment</h2>
-            <p>Enter your M-Pesa number in format 2547XXXXXXXX.</p>
-            <form method="post">
-                {% csrf_token %}
-                <label for="phone_number">Phone Number</label>
-                <input id="phone_number" name="phone_number" required />
-                <button type="submit" class="btn btn-primary">Place order and request STK push</button>
-            </form>
+        <div class="checkout-grid">
+            <!-- Order Summary -->
+            <div class="checkout-card">
+                <div class="card-header">
+                    <div class="card-icon">📦</div>
+                    <h2 class="card-title">Order Summary</h2>
+                </div>
+                <div class="order-items">
+                    {% for item in items %}
+                    <div class="order-item">
+                        <div class="order-item-info">
+                            <h4>{{ item.product.name }}</h4>
+                            <span class="order-item-qty">Qty: {{ item.quantity }}</span>
+                        </div>
+                        <span class="order-item-price">KES {{ item.subtotal }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="order-total">
+                    <span class="order-total-label">Total</span>
+                    <span class="order-total-value">KES {{ cart_total }}</span>
+                </div>
+            </div>
+
+            <!-- Payment -->
+            <div class="checkout-card">
+                <div class="card-header">
+                    <div class="card-icon">💳</div>
+                    <h2 class="card-title">M-Pesa Payment</h2>
+                </div>
+                <div class="payment-info">
+                    <p>Pay securely using M-Pesa. Enter your phone number in the format <strong>2547XXXXXXXX</strong>.</p>
+                </div>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label for="phone_number">Phone Number</label>
+                        <input type="tel" id="phone_number" name="phone_number" placeholder="254712345678" required pattern="254[0-9]{9}">
+                        <p class="form-hint">You'll receive an STK push notification on your phone</p>
+                    </div>
+                    <button type="submit" class="btn-place-order">Place Order & Request Payment</button>
+                </form>
+                <div class="security-badge">
+                    <span>🔒</span>
+                    <span>Secure payment powered by M-Pesa Daraja API</span>
+                </div>
+            </div>
         </div>
     </div>
-</section>
+</div>
 {% endblock %}

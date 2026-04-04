@@ -1,107 +1,521 @@
+
 {% extends 'base.html' %}
 
 {% block title %}{{ product.name }} | Craft Cove{% endblock %}
 
+{% block extra_css %}
+<style>
+    .product-detail-page {
+        background: var(--bg-dark);
+        min-height: 100vh;
+        padding: 3rem 0;
+    }
+
+    .product-detail-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 2rem;
+    }
+
+    .breadcrumb {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        margin-bottom: 2rem;
+        font-size: .85rem;
+        color: var(--text-muted);
+    }
+
+    .breadcrumb a {
+        color: var(--text-secondary);
+    }
+
+    .breadcrumb a:hover {
+        color: var(--accent);
+    }
+
+    .product-detail-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4rem;
+        margin-bottom: 4rem;
+    }
+
+    /* Image Gallery */
+    .product-gallery {
+        background: var(--bg-card);
+        border-radius: 16px;
+        padding: 2rem;
+        border: 1px solid var(--border);
+    }
+
+    .product-main-image {
+        width: 100%;
+        aspect-ratio: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1rem;
+    }
+
+    .product-main-image img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+    }
+
+    /* Product Info */
+    .product-info {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    .product-category {
+        font-family: var(--font-heading);
+        font-size: .75rem;
+        font-weight: 700;
+        letter-spacing: .15em;
+        text-transform: uppercase;
+        color: var(--accent);
+    }
+
+    .product-title {
+        font-family: var(--font-heading);
+        font-size: 2.5rem;
+        font-weight: 300;
+        color: var(--text-primary);
+        line-height: 1.2;
+        margin: 0;
+    }
+
+    .product-artisan {
+        font-size: 1rem;
+        color: var(--text-secondary);
+    }
+
+    .product-artisan a {
+        color: var(--accent);
+    }
+
+    .product-price-wrap {
+        display: flex;
+        align-items: baseline;
+        gap: 1rem;
+        padding: 1.5rem 0;
+        border-top: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+    }
+
+    .product-price {
+        font-family: var(--font-heading);
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--accent);
+    }
+
+    .product-stock {
+        font-size: .9rem;
+        color: var(--text-muted);
+    }
+
+    .product-description {
+        font-size: 1rem;
+        line-height: 1.8;
+        color: var(--text-secondary);
+    }
+
+    /* Actions */
+    .product-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .quantity-selector {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .quantity-selector label {
+        font-family: var(--font-heading);
+        font-size: .85rem;
+        color: var(--text-secondary);
+    }
+
+    .quantity-input {
+        display: flex;
+        align-items: center;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .quantity-input button {
+        width: 40px;
+        height: 40px;
+        background: var(--bg-card);
+        border: none;
+        color: var(--text-primary);
+        font-size: 1.2rem;
+        cursor: pointer;
+        transition: background .2s ease;
+    }
+
+    .quantity-input button:hover {
+        background: var(--accent);
+        color: var(--bg-dark);
+    }
+
+    .quantity-input input {
+        width: 60px;
+        height: 40px;
+        background: transparent;
+        border: none;
+        color: var(--text-primary);
+        text-align: center;
+        font-family: var(--font-heading);
+        font-size: 1rem;
+    }
+
+    .btn-add-cart {
+        width: 100%;
+        padding: 1rem 2rem;
+        background: var(--accent);
+        border: none;
+        border-radius: 8px;
+        font-family: var(--font-heading);
+        font-size: .9rem;
+        font-weight: 700;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+        color: var(--bg-dark);
+        cursor: pointer;
+        transition: all .3s ease;
+    }
+
+    .btn-add-cart:hover {
+        background: var(--accent-hover);
+        transform: translateY(-2px);
+        box-shadow: 0 10px 30px rgba(212, 133, 61, 0.3);
+    }
+
+    .btn-wishlist {
+        width: 100%;
+        padding: 1rem 2rem;
+        background: transparent;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        font-family: var(--font-heading);
+        font-size: .9rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        cursor: pointer;
+        transition: all .2s ease;
+    }
+
+    .btn-wishlist:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+    }
+
+    .btn-edit {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem 2rem;
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        font-family: var(--font-heading);
+        font-size: .9rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        text-decoration: none;
+        transition: all .2s ease;
+    }
+
+    .btn-edit:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+    }
+
+    /* Reviews Section */
+    .reviews-section {
+        background: var(--bg-card);
+        border-radius: 16px;
+        padding: 2rem;
+        border: 1px solid var(--border);
+    }
+
+    .reviews-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .reviews-title {
+        font-family: var(--font-heading);
+        font-size: 1.5rem;
+        font-weight: 300;
+        color: var(--text-primary);
+        margin: 0;
+    }
+
+    .reviews-count {
+        font-size: .9rem;
+        color: var(--text-muted);
+    }
+
+    .review-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    .review-item {
+        padding-bottom: 1.5rem;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .review-item:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+
+    .review-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: .5rem;
+    }
+
+    .review-author {
+        font-family: var(--font-heading);
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .review-rating {
+        color: var(--accent);
+        font-size: .9rem;
+    }
+
+    .review-text {
+        color: var(--text-secondary);
+        line-height: 1.6;
+        margin: 0;
+    }
+
+    /* Review Form */
+    .review-form {
+        margin-top: 2rem;
+        padding-top: 2rem;
+        border-top: 1px solid var(--border);
+    }
+
+    .review-form-title {
+        font-family: var(--font-heading);
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 1rem;
+    }
+
+    .form-group {
+        margin-bottom: 1rem;
+    }
+
+    .form-group label {
+        display: block;
+        font-family: var(--font-heading);
+        font-size: .8rem;
+        font-weight: 600;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+        color: var(--text-secondary);
+        margin-bottom: .5rem;
+    }
+
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+        width: 100%;
+        padding: .75rem 1rem;
+        background: var(--bg-dark);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        color: var(--text-primary);
+        font-family: var(--font-body);
+        font-size: 1rem;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+        outline: none;
+        border-color: var(--accent);
+    }
+
+    @media (max-width: 900px) {
+        .product-detail-grid {
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<section class="hero">
-    <div class="grid-two">
-        <div class="card">
-            {% if product.image %}
-                <img src="{{ product.image.url }}" alt="{{ product.name }}" style="width:100%; border-radius:10px;" />
-            {% endif %}
-            <h2>{{ product.name }}</h2>
-            <p>{{ product.description }}</p>
-            <p><strong>Price:</strong> KSh {{ product.price }}</p>
-            <p><strong>Available stock:</strong> {{ product.stock_quantity }}</p>
-            <p><strong>Artisan:</strong> <a href="{% url 'products:storefront' product.artisan.username %}">{{ product.artisan.username }}</a></p>
-            {% if can_edit %}
-                <a class="btn" href="{% url 'products:edit' product.slug %}">Edit product</a>
-            {% else %}
-                <form method="post" action="{% url 'orders:add_to_cart' product.slug %}" style="margin-top:0.8rem; display:grid; gap:0.6rem; max-width:280px;">
-                    {% csrf_token %}
-                    <label for="quantity">Quantity</label>
-                    <input id="quantity" type="number" min="1" max="{{ product.stock_quantity }}" name="quantity" value="1" />
-                    <input type="hidden" name="next" value="{{ request.path }}" />
-                    <button class="btn btn-primary" type="submit">Add to cart</button>
-                </form>
-                <form
-                    method="post"
-                    class="js-wishlist-toggle-form"
-                    data-add-url="{% url 'products:add_to_wishlist' product.slug %}"
-                    data-remove-url="{% url 'products:remove_from_wishlist' product.slug %}"
-                    data-in-wishlist="{% if is_in_wishlist %}true{% else %}false{% endif %}"
-                    action="{% if is_in_wishlist %}{% url 'products:remove_from_wishlist' product.slug %}{% else %}{% url 'products:add_to_wishlist' product.slug %}{% endif %}"
-                    style="margin-top:0.8rem; max-width:280px;"
-                >
-                    {% csrf_token %}
-                    <input type="hidden" name="next" value="{{ request.path }}" />
-                    <button class="btn js-wishlist-toggle-button" type="submit">{% if is_in_wishlist %}Remove from wishlist{% else %}Add to wishlist{% endif %}</button>
-                </form>
-            {% endif %}
+<div class="product-detail-page">
+    <div class="product-detail-container">
+        <nav class="breadcrumb">
+            <a href="{% url 'user:home' %}">Home</a>
+            <span>/</span>
+            <a href="{% url 'products:list' %}">Shop</a>
+            <span>/</span>
+            <span>{{ product.name }}</span>
+        </nav>
+
+        <div class="product-detail-grid">
+            <div class="product-gallery">
+                <div class="product-main-image">
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                    {% else %}
+                        <div style="font-size: 6rem;">🏺</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="product-info">
+                <span class="product-category">{{ product.category.name|default:"Handmade" }}</span>
+                <h1 class="product-title">{{ product.name }}</h1>
+                <p class="product-artisan">
+                    By <a href="{% url 'products:storefront' product.artisan.username %}">{{ product.artisan.username }}</a>
+                </p>
+
+                <div class="product-price-wrap">
+                    <span class="product-price">KES {{ product.price }}</span>
+                    <span class="product-stock">{{ product.stock_quantity }} in stock</span>
+                </div>
+
+                <p class="product-description">{{ product.description }}</p>
+
+                <div class="product-actions">
+                    {% if can_edit %}
+                        <a href="{% url 'products:edit' product.slug %}" class="btn-edit">Edit Product</a>
+                    {% else %}
+                        <form method="post" action="{% url 'orders:add_to_cart' product.slug %}">
+                            {% csrf_token %}
+                            <div class="quantity-selector">
+                                <label>Quantity</label>
+                                <div class="quantity-input">
+                                    <button type="button" onclick="this.parentNode.querySelector('input').stepDown()">-</button>
+                                    <input type="number" name="quantity" min="1" max="{{ product.stock_quantity }}" value="1">
+                                    <button type="button" onclick="this.parentNode.querySelector('input').stepUp()">+</button>
+                                </div>
+                            </div>
+                            <input type="hidden" name="next" value="{{ request.path }}">
+                            <button type="submit" class="btn-add-cart">Add to Cart</button>
+                        </form>
+
+                        <form method="post" class="js-wishlist-toggle-form"
+                            data-add-url="{% url 'products:add_to_wishlist' product.slug %}"
+                            data-remove-url="{% url 'products:remove_from_wishlist' product.slug %}"
+                            data-in-wishlist="{% if is_in_wishlist %}true{% else %}false{% endif %}"
+                            action="{% if is_in_wishlist %}{% url 'products:remove_from_wishlist' product.slug %}{% else %}{% url 'products:add_to_wishlist' product.slug %}{% endif %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{{ request.path }}">
+                            <button type="submit" class="btn-wishlist js-wishlist-toggle-button">
+                                {% if is_in_wishlist %}♥ Remove from Wishlist{% else %}♡ Add to Wishlist{% endif %}
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
         </div>
 
-        <div class="card">
-            <h3>Customer reviews</h3>
-            <ul style="padding-left:1rem;">
+        <div class="reviews-section">
+            <div class="reviews-header">
+                <h2 class="reviews-title">Customer Reviews</h2>
+                <span class="reviews-count">{{ reviews|length }} reviews</span>
+            </div>
+
+            <div class="review-list">
                 {% for review in reviews %}
-                    <li>
-                        <strong>{{ review.user.username }}</strong> - {{ review.rating }}/5<br />
-                        {{ review.comment }}
-                    </li>
+                <div class="review-item">
+                    <div class="review-header">
+                        <span class="review-author">{{ review.user.username }}</span>
+                        <span class="review-rating">{% for i in "12345" %}{% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}{% endfor %}</span>
+                    </div>
+                    <p class="review-text">{{ review.comment }}</p>
+                </div>
                 {% empty %}
-                    <li>No reviews yet.</li>
+                <p style="color: var(--text-muted);">No reviews yet. Be the first to review this product.</p>
                 {% endfor %}
-            </ul>
+            </div>
 
             {% if user.is_authenticated %}
-                <h4>Add your review</h4>
+            <div class="review-form">
+                <h3 class="review-form-title">Write a Review</h3>
                 <form method="post" action="{% url 'products:add_review' product.slug %}">
                     {% csrf_token %}
-                    {{ review_form.as_p }}
-                    <button class="btn btn-primary" type="submit">Submit review</button>
+                    <div class="form-group">
+                        <label for="rating">Rating</label>
+                        <select name="rating" id="rating">
+                            <option value="5">★★★★★ (5)</option>
+                            <option value="4">★★★★☆ (4)</option>
+                            <option value="3">★★★☆☆ (3)</option>
+                            <option value="2">★★☆☆☆ (2)</option>
+                            <option value="1">★☆☆☆☆ (1)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="comment">Your Review</label>
+                        <textarea name="comment" id="comment" rows="4" placeholder="Share your thoughts about this product..."></textarea>
+                    </div>
+                    <button type="submit" class="btn-add-cart" style="width: auto; padding: 1rem 3rem;">Submit Review</button>
                 </form>
+            </div>
             {% else %}
-                <p><a href="{% url 'user:login' %}">Sign in</a> to review this product.</p>
+            <p style="margin-top: 2rem; color: var(--text-muted);">
+                <a href="{% url 'user:login' %}" style="color: var(--accent);">Sign in</a> to leave a review.
+            </p>
             {% endif %}
         </div>
     </div>
-</section>
+</div>
+
 {% if not can_edit %}
 <script>
     (function () {
         const form = document.querySelector('.js-wishlist-toggle-form');
-        if (!form) {
-            return;
-        }
+        if (!form) return;
 
         form.addEventListener('submit', async (event) => {
             event.preventDefault();
             const formData = new FormData(form);
             const response = await fetch(form.action, {
                 method: 'POST',
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest'
-                },
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
                 body: formData
             });
 
-            if (!response.ok) {
-                window.location.reload();
-                return;
-            }
-
+            if (!response.ok) { window.location.reload(); return; }
             const payload = await response.json();
-            if (!payload.ok) {
-                window.location.reload();
-                return;
-            }
+            if (!payload.ok) { window.location.reload(); return; }
 
             const button = form.querySelector('.js-wishlist-toggle-button');
             const inWishlist = Boolean(payload.in_wishlist);
             form.dataset.inWishlist = inWishlist ? 'true' : 'false';
             form.action = inWishlist ? form.dataset.removeUrl : form.dataset.addUrl;
             if (button) {
-                button.textContent = inWishlist ? 'Remove from wishlist' : 'Add to wishlist';
+                button.textContent = inWishlist ? '♥ Remove from Wishlist' : '♡ Add to Wishlist';
             }
         });
     })();

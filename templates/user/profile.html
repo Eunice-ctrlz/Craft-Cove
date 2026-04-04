@@ -2,30 +2,344 @@
 
 {% block title %}Profile | Craft Cove{% endblock %}
 
+{% block extra_css %}
+<style>
+    .profile-page {
+        background: var(--bg-dark);
+        min-height: 100vh;
+        padding: 4rem 0;
+    }
+
+    .profile-container {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 0 2rem;
+    }
+
+    .page-header {
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+
+    .page-title {
+        font-family: var(--font-heading);
+        font-size: 2.5rem;
+        font-weight: 300;
+        color: var(--text-primary);
+        letter-spacing: .1em;
+        text-transform: uppercase;
+        margin: 0;
+    }
+
+    .page-title strong {
+        font-weight: 700;
+        color: var(--accent);
+    }
+
+    .profile-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+    }
+
+    .profile-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 2rem;
+    }
+
+    .card-header {
+        display: flex;
+        align-items: center;
+        gap: .75rem;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .card-icon {
+        width: 44px;
+        height: 44px;
+        background: var(--accent);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.3rem;
+    }
+
+    .card-title {
+        font-family: var(--font-heading);
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin: 0;
+    }
+
+    /* Account Info */
+    .info-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .info-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem;
+        background: var(--bg-dark);
+        border-radius: 8px;
+    }
+
+    .info-label {
+        color: var(--text-muted);
+        font-size: .9rem;
+    }
+
+    .info-value {
+        font-family: var(--font-heading);
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .role-badge {
+        padding: .35rem 1rem;
+        background: rgba(212, 133, 61, 0.1);
+        border: 1px solid var(--accent);
+        border-radius: 20px;
+        font-family: var(--font-heading);
+        font-size: .75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: .05em;
+        color: var(--accent);
+    }
+
+    /* Action Buttons */
+    .action-list {
+        display: flex;
+        flex-direction: column;
+        gap: .75rem;
+    }
+
+    .btn-action {
+        display: flex;
+        align-items: center;
+        gap: .75rem;
+        padding: 1rem 1.25rem;
+        background: var(--bg-dark);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        font-family: var(--font-heading);
+        font-size: .9rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        text-decoration: none;
+        transition: all .2s ease;
+    }
+
+    .btn-action:hover {
+        background: var(--bg-card-hover);
+        border-color: var(--accent);
+        color: var(--accent);
+        transform: translateX(5px);
+    }
+
+    .btn-action.primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--bg-dark);
+    }
+
+    .btn-action.primary:hover {
+        background: var(--accent-hover);
+        transform: translateY(-2px);
+        box-shadow: 0 10px 30px rgba(212, 133, 61, 0.3);
+    }
+
+    .btn-icon {
+        font-size: 1.2rem;
+    }
+
+    /* Profile Form */
+    .profile-form {
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: .5rem;
+    }
+
+    .form-group label {
+        font-family: var(--font-heading);
+        font-size: .75rem;
+        font-weight: 700;
+        letter-spacing: .15em;
+        text-transform: uppercase;
+        color: var(--text-secondary);
+    }
+
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+        padding: 1rem 1.25rem;
+        background: var(--bg-dark);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        color: var(--text-primary);
+        font-family: var(--font-body);
+        font-size: 1rem;
+        transition: all .2s ease;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(212, 133, 61, 0.1);
+    }
+
+    .form-group textarea {
+        resize: vertical;
+        min-height: 120px;
+    }
+
+    .btn-save {
+        padding: 1rem 2rem;
+        background: var(--accent);
+        border: none;
+        border-radius: 10px;
+        font-family: var(--font-heading);
+        font-size: .9rem;
+        font-weight: 700;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+        color: var(--bg-dark);
+        cursor: pointer;
+        transition: all .3s ease;
+        margin-top: .5rem;
+    }
+
+    .btn-save:hover {
+        background: var(--accent-hover);
+        transform: translateY(-2px);
+        box-shadow: 0 10px 30px rgba(212, 133, 61, 0.3);
+    }
+
+    .helptext {
+        font-size: .8rem;
+        color: var(--text-muted);
+        margin-top: .25rem;
+    }
+
+    .errorlist {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .errorlist li {
+        padding: .75rem 1rem;
+        background: rgba(231, 76, 60, 0.1);
+        border: 1px solid #E74C3C;
+        border-radius: 8px;
+        color: #E74C3C;
+        font-size: .9rem;
+    }
+
+    @media (max-width: 900px) {
+        .profile-grid { grid-template-columns: 1fr; }
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<section class="hero">
-    <div class="grid-two">
-        <div class="card">
-            <h2>Account</h2>
-            <p><strong>Username:</strong> {{ request.user.username }}</p>
-            <p><strong>Email:</strong> {{ request.user.email }}</p>
-            <p><strong>Role:</strong> {{ role|title }}</p>
-            {% if role == 'artisan' %}
-                <p><a class="btn" href="{% url 'user:dashboard' %}">Open dashboard</a></p>
-                <p><a class="btn" href="{% url 'orders:artisan_queue' %}">Manage artisan orders</a></p>
-                <p><a class="btn" href="{% url 'products:storefront' request.user.username %}">View storefront</a></p>
-                <p><a class="btn btn-primary" href="{% url 'products:create' %}">Create product</a></p>
-            {% endif %}
+<div class="profile-page">
+    <div class="profile-container">
+        <div class="page-header">
+            <h1 class="page-title">Your <strong>Profile</strong></h1>
         </div>
 
-        <div class="card">
-            <h2>Profile details</h2>
-            <form method="post">
-                {% csrf_token %}
-                {{ profile_form.as_p }}
-                <button type="submit" class="btn btn-primary">Save profile</button>
-            </form>
+        <div class="profile-grid">
+            <!-- Account Info -->
+            <div class="profile-card">
+                <div class="card-header">
+                    <div class="card-icon">👤</div>
+                    <h2 class="card-title">Account</h2>
+                </div>
+
+                <div class="info-list">
+                    <div class="info-item">
+                        <span class="info-label">Username</span>
+                        <span class="info-value">{{ request.user.username }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Email</span>
+                        <span class="info-value">{{ request.user.email }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Role</span>
+                        <span class="role-badge">{{ role|title }}</span>
+                    </div>
+                </div>
+
+                {% if role == 'artisan' %}
+                <div class="action-list">
+                    <a href="{% url 'user:dashboard' %}" class="btn-action">
+                        <span class="btn-icon">📊</span>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="{% url 'orders:artisan_queue' %}" class="btn-action">
+                        <span class="btn-icon">📦</span>
+                        <span>Manage Orders</span>
+                    </a>
+                    <a href="{% url 'products:storefront' request.user.username %}" class="btn-action">
+                        <span class="btn-icon">🏪</span>
+                        <span>View Storefront</span>
+                    </a>
+                    <a href="{% url 'products:create' %}" class="btn-action primary">
+                        <span class="btn-icon">+</span>
+                        <span>Create Product</span>
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Profile Details Form -->
+            <div class="profile-card">
+                <div class="card-header">
+                    <div class="card-icon">✏️</div>
+                    <h2 class="card-title">Edit Profile</h2>
+                </div>
+
+                <form method="post" class="profile-form">
+                    {% csrf_token %}
+
+                    {% for field in profile_form %}
+                    <div class="form-group">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.help_text %}
+                            <span class="helptext">{{ field.help_text }}</span>
+                        {% endif %}
+                        {% if field.errors %}
+                            {{ field.errors }}
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+
+                    <button type="submit" class="btn-save">Save Changes</button>
+                </form>
+            </div>
         </div>
     </div>
-</section>
+</div>
 {% endblock %}

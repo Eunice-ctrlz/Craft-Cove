@@ -4,364 +4,425 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{% block title %}Craft Cove{% endblock %}</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet" />
+
     <style>
+        /* ── Dark Artisan Design Tokens ── */
         :root {
-            --ink: #1c1f21;
-            --paper: #f7f4ee;
-            --accent: #c86b2a;
-            --accent-soft: #efc5a3;
-            --muted: #6a6f73;
-            --card: #ffffff;
+            --bg-dark:        #0D0D0D;
+            --bg-card:        #1A1A1A;
+            --bg-card-hover:  #252525;
+            --accent:         #D4853D;
+            --accent-hover:   #E0954D;
+            --text-primary:   #F5F0E8;
+            --text-secondary: #9A9085;
+            --text-muted:     #6B655D;
+            --border:         #2A2A2A;
+
+            --font-heading: 'Josefin Sans', sans-serif;
+            --font-body:    'Lora', Georgia, serif;
+
+            --ease: 0.3s ease;
         }
 
-        * { box-sizing: border-box; }
+        /* ── Reset ── */
+        *, *::before, *::after { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
 
         body {
             margin: 0;
-            font-family: "Trebuchet MS", "Segoe UI", sans-serif;
-            color: var(--ink);
-            background:
-                radial-gradient(circle at 10% 10%, #fff8ef 0 15%, transparent 16%),
-                radial-gradient(circle at 90% 20%, #ffe9d7 0 18%, transparent 19%),
-                linear-gradient(180deg, #fdfaf4, var(--paper));
+            font-family: var(--font-body);
+            font-size: 1rem;
+            line-height: 1.75;
+            color: var(--text-primary);
+            background: var(--bg-dark);
             min-height: 100vh;
+            display: flex;
+            flex-direction: column;
         }
 
-        .container {
-            width: min(1100px, 92%);
-            margin: 0 auto;
+        /* ── Typography ── */
+        h1,h2,h3,h4,h5,h6 {
+            font-family: var(--font-heading);
+            line-height: 1.2;
+            color: var(--text-primary);
+            margin: 0 0 .65em;
         }
+        a { color: var(--accent); text-decoration: none; transition: color var(--ease); }
+        a:hover { color: var(--accent-hover); }
 
-        .nav {
-            position: sticky;
-            top: 0;
-            backdrop-filter: blur(8px);
-            background: rgba(255, 255, 255, 0.85);
-            border-bottom: 1px solid #f1ded1;
-            z-index: 10;
+        /* ── Top Bar ── */
+        .top-bar {
+            background: rgba(0,0,0,0.5);
+            border-bottom: 1px solid var(--border);
+            padding: .75rem 0;
+            position: relative;
+            z-index: 101;
         }
-
-        .nav-inner {
+        .top-bar-inner {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 0.85rem 0;
-            gap: 1rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
         }
-
-        .brand {
+        .top-bar-contact {
+            font-family: var(--font-heading);
+            font-size: .8rem;
+            color: var(--text-secondary);
+            letter-spacing: .05em;
+        }
+        .top-bar-nav {
+            display: flex;
+            gap: 2rem;
+        }
+        .top-bar-link {
+            font-family: var(--font-heading);
+            font-size: .75rem;
+            font-weight: 600;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            color: var(--text-secondary);
             text-decoration: none;
-            color: var(--ink);
-            font-size: 1.25rem;
-            font-weight: 800;
-            letter-spacing: 0.04em;
+            transition: color var(--ease);
         }
+        .top-bar-link:hover { color: var(--accent); }
 
-        .links {
+        /* ── Main Navbar ── */
+        .nav {
+            background: transparent;
+            position: absolute;
+            top: 50px;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            padding: 1rem 0;
+        }
+        .nav-inner {
             display: flex;
             align-items: center;
-            gap: 0.7rem;
-            flex-wrap: wrap;
+            justify-content: space-between;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
         }
-
-        .link,
-        .btn {
+        .brand {
+            font-family: var(--font-heading);
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: .1em;
+            color: var(--text-primary);
             text-decoration: none;
-            padding: 0.5rem 0.8rem;
-            border-radius: 999px;
-            color: var(--ink);
-            border: 1px solid transparent;
-            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: .75rem;
         }
-
-        .link:hover { border-color: #e7cdb8; }
-
-        .btn {
-            border-color: var(--accent);
-            color: var(--accent);
-            background: white;
-            cursor: pointer;
-        }
-
-        .btn-primary {
+        .brand-icon {
+            width: 40px;
+            height: 40px;
             background: var(--accent);
-            color: white;
-        }
-
-        .btn-primary:hover { background: #ad5920; }
-
-        .messages {
-            margin: 1rem 0;
-            padding: 0;
-            list-style: none;
-        }
-
-        .messages li {
-            background: #fff7ef;
-            border-left: 4px solid var(--accent);
-            padding: 0.65rem 0.8rem;
-            margin-bottom: 0.5rem;
-            border-radius: 8px;
-        }
-
-        .card {
-            background: var(--card);
-            border-radius: 16px;
-            padding: 1.1rem;
-            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.06);
-            border: 1px solid #f0e6dc;
-        }
-
-        .hero {
-            padding: 2.5rem 0 1.5rem;
-            animation: rise 0.5s ease both;
-        }
-
-        @keyframes rise {
-            from { transform: translateY(8px); opacity: 0; }
-            to { transform: translateY(0); opacity: 1; }
-        }
-
-        form { display: grid; gap: 0.9rem; }
-
-        input, textarea, select {
-            width: 100%;
-            padding: 0.7rem;
-            border-radius: 8px;
-            border: 1px solid #d7d7d7;
-            font: inherit;
-        }
-
-        label { font-weight: 600; }
-
-        .grid-two {
-            display: grid;
-            gap: 1rem;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-
-        @media (max-width: 760px) {
-            .grid-two { grid-template-columns: 1fr; }
-            .nav-inner { align-items: flex-start; flex-direction: column; }
-        }
-
-        .cc-toast-stack {
-            position: fixed;
-            right: 1rem;
-            bottom: 1rem;
-            display: grid;
-            gap: 0.5rem;
-            z-index: 1200;
-        }
-
-        .cc-toast {
-            background: #1f2427;
-            color: #fff;
-            border-radius: 10px;
-            padding: 0.65rem 0.8rem;
-            min-width: 240px;
-            max-width: 320px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-            animation: ccFadeIn 0.22s ease;
-            font-size: 0.92rem;
-        }
-
-        .cc-toast.warn {
-            background: #824019;
-        }
-
-        .cc-overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(19, 22, 24, 0.56);
-            display: none;
+            border-radius: 50%;
+            display: flex;
             align-items: center;
             justify-content: center;
-            z-index: 1300;
-            padding: 1rem;
+            font-size: 1.2rem;
         }
-
-        .cc-overlay.open {
+        .nav-right {
             display: flex;
+            align-items: center;
+            gap: 1.5rem;
         }
-
-        .cc-modal {
-            width: min(460px, 96%);
-            background: #fff;
-            border-radius: 14px;
-            border: 1px solid #e4d2c2;
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
-            padding: 1rem;
-            animation: ccRise 0.2s ease;
-        }
-
-        .cc-modal h3 {
-            margin: 0 0 0.5rem;
-        }
-
-        .cc-modal p {
-            margin: 0 0 1rem;
-            color: #494f53;
-        }
-
-        .cc-modal-actions {
+        .nav-icon-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 1px solid var(--border);
+            background: transparent;
             display: flex;
-            justify-content: flex-end;
-            gap: 0.5rem;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.1rem;
+            color: var(--text-primary);
+            transition: all var(--ease);
+            position: relative;
+        }
+        .nav-icon-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: rgba(212, 133, 61, 0.1);
+        }
+        .nav-icon-badge {
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            width: 20px;
+            height: 20px;
+            background: var(--accent);
+            color: var(--bg-dark);
+            font-family: var(--font-heading);
+            font-size: .7rem;
+            font-weight: 700;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
-        @keyframes ccFadeIn {
-            from { opacity: 0; transform: translateY(6px); }
-            to { opacity: 1; transform: translateY(0); }
+        /* ── Buttons ── */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: .4rem;
+            font-family: var(--font-heading);
+            font-size: .8rem;
+            font-weight: 600;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            text-decoration: none;
+            padding: .75rem 1.5rem;
+            border-radius: 4px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all var(--ease);
+        }
+        .btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+        .btn-primary {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: var(--bg-dark);
+        }
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            border-color: var(--accent-hover);
+            color: var(--bg-dark);
+            box-shadow: 0 10px 30px rgba(212, 133, 61, 0.3);
         }
 
-        @keyframes ccRise {
-            from { opacity: 0; transform: translateY(12px); }
-            to { opacity: 1; transform: translateY(0); }
+        /* ── Main Content ── */
+        main.container {
+            flex: 1;
+            max-width: 100%;
+            padding: 0;
+        }
+
+        /* ── Messages ── */
+        .messages {
+            position: fixed;
+            top: 100px;
+            right: 2rem;
+            z-index: 1000;
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .messages li {
+            background: var(--bg-card);
+            border-left: 3px solid var(--accent);
+            padding: 1rem 1.5rem;
+            margin-bottom: .5rem;
+            border-radius: 4px;
+            font-family: var(--font-heading);
+            font-size: .9rem;
+            color: var(--text-primary);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            animation: slideIn .3s ease;
+        }
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* ── Footer ── */
+        .site-footer {
+            background: var(--bg-card);
+            border-top: 1px solid var(--border);
+            margin-top: auto;
+            padding: 4rem 0 2rem;
+        }
+        .footer-inner {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 4rem;
+            padding-bottom: 3rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .footer-brand {
+            font-family: var(--font-heading);
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: .1em;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: .75rem;
+        }
+        .footer-tagline {
+            font-size: .9rem;
+            color: var(--text-secondary);
+            line-height: 1.8;
+            max-width: 300px;
+        }
+        .footer-col-title {
+            font-family: var(--font-heading);
+            font-size: .75rem;
+            font-weight: 700;
+            letter-spacing: .15em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 1.5rem;
+        }
+        .footer-links {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: grid;
+            gap: .75rem;
+        }
+        .footer-links a {
+            font-size: .9rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color var(--ease);
+        }
+        .footer-links a:hover { color: var(--accent); }
+        .footer-bottom {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem 2rem 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: var(--font-heading);
+            font-size: .75rem;
+            color: var(--text-muted);
+            letter-spacing: .05em;
+        }
+
+        /* ── Responsive ── */
+        @media (max-width: 900px) {
+            .top-bar-nav { display: none; }
+            .footer-inner { grid-template-columns: 1fr 1fr; gap: 2rem; }
+            .nav { position: relative; top: 0; background: var(--bg-dark); }
+        }
+        @media (max-width: 600px) {
+            .footer-inner { grid-template-columns: 1fr; }
+            .footer-bottom { flex-direction: column; gap: 1rem; text-align: center; }
         }
     </style>
+    {% block extra_css %}{% endblock %}
+<base target="_blank">
 </head>
 <body>
-    <nav class="nav">
-        <div class="container nav-inner">
-            <a class="brand" href="{% url 'user:home' %}">Craft Cove</a>
-            <div class="links">
-                <a class="link" href="{% url 'products:list' %}">Catalog</a>
-                <a class="link" href="{% url 'orders:cart' %}">Cart</a>
-                <a class="link" href="{% url 'products:wishlist' %}">Wishlist</a>
-                {% if user.is_authenticated %}
-                    <a class="link" href="{% url 'orders:history' %}">Orders</a>
-                    <a class="link" href="{% url 'user:dashboard' %}">Dashboard</a>
-                    <a class="link" href="{% url 'user:profile' %}">Profile</a>
-                    <form method="post" action="{% url 'user:logout' %}" style="display:inline;">
-                        {% csrf_token %}
-                        <button type="submit" class="btn">Logout</button>
-                    </form>
-                {% else %}
-                    <a class="link" href="{% url 'user:login' %}">Login</a>
-                    <a class="btn btn-primary" href="{% url 'user:register' %}">Join</a>
-                {% endif %}
+
+    {% block navbar %}
+    <!-- ── Top Bar ── -->
+    <div class="top-bar">
+        <div class="top-bar-inner">
+            <span class="top-bar-contact">+254 712 345 678</span>
+            <nav class="top-bar-nav">
+                <a href="#" class="top-bar-link">About us</a>
+                <a href="#" class="top-bar-link">Delivery</a>
+                <a href="#" class="top-bar-link">Locations</a>
+                <a href="#" class="top-bar-link">Contacts</a>
+            </nav>
+        </div>
+    </div>
+
+    <!-- ── Main Nav ── -->
+    <nav class="nav" aria-label="Main navigation">
+        <div class="nav-inner">
+            <a class="brand" href="{% url 'user:home' %}">
+                <span class="brand-icon">◆</span>
+                CRAFT COVE
+            </a>
+            <div class="nav-right">
+                <button class="nav-icon-btn" aria-label="Search">🔍</button>
+                <a href="{% url 'user:profile' %}" class="nav-icon-btn" aria-label="Account">👤</a>
+                <a href="{% url 'orders:cart' %}" class="nav-icon-btn" aria-label="Cart">
+                    🛒
+                    <span class="nav-icon-badge">2</span>
+                </a>
             </div>
         </div>
     </nav>
+    {% endblock %}
 
+    <!-- ── Main Content ── -->
     <main class="container">
         {% if messages %}
-            <ul class="messages">
+            <ul class="messages" role="alert" aria-live="polite">
                 {% for message in messages %}
                     <li>{{ message }}</li>
                 {% endfor %}
             </ul>
         {% endif %}
-
         {% block content %}{% endblock %}
     </main>
 
-    <div class="cc-toast-stack" id="cc-toast-stack"></div>
-
-    <div class="cc-overlay" id="cc-modal-overlay" aria-hidden="true">
-        <div class="cc-modal" role="dialog" aria-modal="true" aria-labelledby="cc-modal-title">
-            <h3 id="cc-modal-title">Notice</h3>
-            <p id="cc-modal-body"></p>
-            <div class="cc-modal-actions">
-                <button type="button" class="btn btn-primary" id="cc-modal-confirm" style="display:none;">Continue</button>
-                <button type="button" class="btn" id="cc-modal-close">Close</button>
+    <!-- ── Footer ── -->
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div>
+                <div class="footer-brand">
+                    <span style="color: var(--accent);">◆</span>
+                    CRAFT COVE
+                </div>
+                <p class="footer-tagline">Handmade with love, delivered with care. Supporting local artisans across East Africa since 2024.</p>
+            </div>
+            <div>
+                <div class="footer-col-title">Explore</div>
+                <ul class="footer-links">
+                    <li><a href="{% url 'products:list' %}">All Products</a></li>
+                    <li><a href="{% url 'products:list' %}?category=new">New Arrivals</a></li>
+                    <li><a href="{% url 'products:list' %}?category=featured">Featured</a></li>
+                    <li><a href="{% url 'products:list' %}?category=deals">Deals</a></li>
+                </ul>
+            </div>
+            <div>
+                <div class="footer-col-title">Categories</div>
+                <ul class="footer-links">
+                    <li><a href="{% url 'products:list' %}?category=ceramics">Ceramics</a></li>
+                    <li><a href="{% url 'products:list' %}?category=textiles">Textiles</a></li>
+                    <li><a href="{% url 'products:list' %}?category=woodwork">Woodwork</a></li>
+                    <li><a href="{% url 'products:list' %}?category=jewellery">Jewellery</a></li>
+                </ul>
+            </div>
+            <div>
+                <div class="footer-col-title">Account</div>
+                <ul class="footer-links">
+                    {% if user.is_authenticated %}
+                        <li><a href="{% url 'user:profile' %}">My Profile</a></li>
+                        <li><a href="{% url 'user:dashboard' %}">Dashboard</a></li>
+                        <li><a href="{% url 'orders:history' %}">Order History</a></li>
+                        <li><a href="{% url 'user:logout' %}">Logout</a></li>
+                    {% else %}
+                        <li><a href="{% url 'user:login' %}">Login</a></li>
+                        <li><a href="{% url 'user:register' %}">Create Account</a></li>
+                    {% endif %}
+                </ul>
             </div>
         </div>
-    </div>
+        <div class="footer-bottom">
+            <span>&copy; 2026 Craft Cove. All rights reserved.</span>
+            <span>Made with care for local artisans.</span>
+        </div>
+    </footer>
 
-    <script>
-        (function () {
-            const toastStack = document.getElementById('cc-toast-stack');
-            const modalOverlay = document.getElementById('cc-modal-overlay');
-            const modalTitle = document.getElementById('cc-modal-title');
-            const modalBody = document.getElementById('cc-modal-body');
-            const modalClose = document.getElementById('cc-modal-close');
-            const modalConfirm = document.getElementById('cc-modal-confirm');
-            let confirmCallback = null;
-
-            function showToast(message, variant) {
-                if (!toastStack || !message) {
-                    return;
-                }
-
-                const toast = document.createElement('div');
-                toast.className = `cc-toast ${variant || ''}`.trim();
-                toast.textContent = message;
-                toastStack.appendChild(toast);
-
-                window.setTimeout(() => {
-                    toast.remove();
-                }, 2800);
-            }
-
-            function showModal(title, message) {
-                if (!modalOverlay || !modalTitle || !modalBody) {
-                    return;
-                }
-
-                modalTitle.textContent = title || 'Notice';
-                modalBody.textContent = message || '';
-                if (modalConfirm) {
-                    modalConfirm.style.display = 'none';
-                    modalConfirm.textContent = 'Continue';
-                }
-                if (modalClose) {
-                    modalClose.textContent = 'Close';
-                }
-                confirmCallback = null;
-                modalOverlay.classList.add('open');
-                modalOverlay.setAttribute('aria-hidden', 'false');
-            }
-
-            function showConfirm(title, message, options) {
-                showModal(title, message);
-                if (!modalConfirm || !modalClose) {
-                    return;
-                }
-
-                modalConfirm.style.display = 'inline-block';
-                modalConfirm.textContent = (options && options.confirmLabel) || 'Continue';
-                modalClose.textContent = (options && options.cancelLabel) || 'Stay in cart';
-                confirmCallback = options && typeof options.onConfirm === 'function' ? options.onConfirm : null;
-            }
-
-            function closeModal() {
-                if (!modalOverlay) {
-                    return;
-                }
-                modalOverlay.classList.remove('open');
-                modalOverlay.setAttribute('aria-hidden', 'true');
-            }
-
-            if (modalClose) {
-                modalClose.addEventListener('click', closeModal);
-            }
-
-            if (modalConfirm) {
-                modalConfirm.addEventListener('click', function () {
-                    const callback = confirmCallback;
-                    closeModal();
-                    if (callback) {
-                        callback();
-                    }
-                });
-            }
-
-            if (modalOverlay) {
-                modalOverlay.addEventListener('click', function (event) {
-                    if (event.target === modalOverlay) {
-                        closeModal();
-                    }
-                });
-            }
-
-            window.CraftCoveUI = {
-                showToast,
-                showModal,
-                showConfirm
-            };
-        })();
-    </script>
 </body>
 </html>

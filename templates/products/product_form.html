@@ -1,16 +1,215 @@
+
 {% extends 'base.html' %}
 
 {% block title %}{{ page_title }} | Craft Cove{% endblock %}
 
+{% block extra_css %}
+<style>
+    .form-page {
+        background: var(--bg-dark);
+        min-height: 100vh;
+        padding: 4rem 0;
+    }
+
+    .form-container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 0 2rem;
+    }
+
+    .form-card {
+        background: var(--bg-card);
+        border-radius: 16px;
+        padding: 3rem;
+        border: 1px solid var(--border);
+    }
+
+    .form-header {
+        text-align: center;
+        margin-bottom: 2.5rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .form-title {
+        font-family: var(--font-heading);
+        font-size: 2rem;
+        font-weight: 300;
+        color: var(--text-primary);
+        margin: 0;
+        letter-spacing: .05em;
+    }
+
+    .form-title strong {
+        color: var(--accent);
+        font-weight: 700;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+        display: block;
+        font-family: var(--font-heading);
+        font-size: .75rem;
+        font-weight: 700;
+        letter-spacing: .15em;
+        text-transform: uppercase;
+        color: var(--text-secondary);
+        margin-bottom: .5rem;
+    }
+
+    .form-group input[type="text"],
+    .form-group input[type="number"],
+    .form-group input[type="file"],
+    .form-group textarea,
+    .form-group select {
+        width: 100%;
+        padding: 1rem 1.25rem;
+        background: var(--bg-dark);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        color: var(--text-primary);
+        font-family: var(--font-body);
+        font-size: 1rem;
+        transition: all .2s ease;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(212, 133, 61, 0.1);
+    }
+
+    .form-group textarea {
+        resize: vertical;
+        min-height: 120px;
+    }
+
+    .form-group input[type="file"] {
+        padding: .75rem 1.25rem;
+        cursor: pointer;
+    }
+
+    .form-group input[type="file"]::-webkit-file-upload-button {
+        background: var(--accent);
+        border: none;
+        padding: .5rem 1rem;
+        border-radius: 4px;
+        color: var(--bg-dark);
+        font-family: var(--font-heading);
+        font-weight: 600;
+        cursor: pointer;
+        margin-right: 1rem;
+    }
+
+    .help-text {
+        font-size: .8rem;
+        color: var(--text-muted);
+        margin-top: .5rem;
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+        padding-top: 2rem;
+        border-top: 1px solid var(--border);
+    }
+
+    .btn-submit {
+        flex: 1;
+        padding: 1rem 2rem;
+        background: var(--accent);
+        border: none;
+        border-radius: 8px;
+        font-family: var(--font-heading);
+        font-size: .9rem;
+        font-weight: 700;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+        color: var(--bg-dark);
+        cursor: pointer;
+        transition: all .3s ease;
+    }
+
+    .btn-submit:hover {
+        background: var(--accent-hover);
+        transform: translateY(-2px);
+        box-shadow: 0 10px 30px rgba(212, 133, 61, 0.3);
+    }
+
+    .btn-cancel {
+        padding: 1rem 2rem;
+        background: transparent;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        font-family: var(--font-heading);
+        font-size: .9rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        text-decoration: none;
+        cursor: pointer;
+        transition: all .2s ease;
+    }
+
+    .btn-cancel:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+    }
+
+    .errorlist {
+        list-style: none;
+        padding: 0;
+        margin: .5rem 0 0;
+        color: #E74C3C;
+        font-size: .85rem;
+    }
+
+    @media (max-width: 600px) {
+        .form-card { padding: 2rem 1.5rem; }
+        .form-actions { flex-direction: column; }
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<section class="hero">
-    <div class="card" style="max-width:760px; margin:0 auto;">
-        <h2>{{ page_title }}</h2>
-        <form method="post" enctype="multipart/form-data">
-            {% csrf_token %}
-            {{ form.as_p }}
-            <button type="submit" class="btn btn-primary">Save product</button>
-        </form>
+<div class="form-page">
+    <div class="form-container">
+        <div class="form-card">
+            <div class="form-header">
+                <h1 class="form-title">{{ page_title }}</h1>
+            </div>
+
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                
+                {% for field in form %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}
+                        <p class="help-text">{{ field.help_text }}</p>
+                    {% endif %}
+                    {% if field.errors %}
+                        <ul class="errorlist">
+                            {% for error in field.errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+                {% endfor %}
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-submit">Save Product</button>
+                    <a href="{% url 'user:dashboard' %}" class="btn-cancel">Cancel</a>
+                </div>
+            </form>
+        </div>
     </div>
-</section>
+</div>
 {% endblock %}

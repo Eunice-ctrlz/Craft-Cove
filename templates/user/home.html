@@ -2,19 +2,754 @@
 
 {% block title %}Craft Cove | Handmade Marketplace{% endblock %}
 
+{% block extra_css %}
+<style>
+    /* ── Dark Artisan Theme ── */
+    :root {
+        --bg-dark:        #0D0D0D;
+        --bg-card:        #1A1A1A;
+        --bg-card-hover:  #252525;
+        --accent:         #D4853D;
+        --accent-hover:   #E0954D;
+        --text-primary:   #F5F0E8;
+        --text-secondary: #9A9085;
+        --text-muted:     #6B655D;
+        --border:         #2A2A2A;
+    }
+
+    body {
+        background: var(--bg-dark);
+        color: var(--text-primary);
+    }
+
+    main.container { 
+        padding-top:0 !important; 
+        width: 100%;
+        max-width: 1400px;
+    }
+
+    /* ── Hero Section ── */
+    .hero-section {
+        position: relative;
+        min-height: 85vh;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: center;
+        background: linear-gradient(135deg, #1a1a1a 0%, #0d0d0d 100%);
+        overflow: hidden;
+        margin: 0;
+    }
+
+    .hero-bg-texture {
+        position: absolute;
+        inset: 0;
+        background-image: url('https://images.pexels.com/photos/235985/pexels-photo-235985.jpeg?auto=compress&w=1920');
+        background-size: cover;
+        background-position: center;
+        opacity: 0.15;
+        mix-blend-mode: overlay;
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 2;
+        padding: 4rem 5rem;
+    }
+
+    .hero-logo {
+        width: 80px;
+        height: 80px;
+        margin-bottom: 2rem;
+        filter: brightness(0) invert(1);
+        opacity: 0.9;
+    }
+
+    .hero-eyebrow {
+        font-family: var(--font-heading);
+        font-size: .75rem;
+        font-weight: 600;
+        letter-spacing: .2em;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin-bottom: 1.5rem;
+    }
+
+    .hero-headline {
+        font-family: var(--font-heading);
+        font-size: clamp(2.5rem, 5vw, 4rem);
+        font-weight: 300;
+        color: var(--text-primary);
+        line-height: 1.1;
+        margin: 0 0 1.5rem;
+        letter-spacing: .05em;
+    }
+
+    .hero-headline strong {
+        font-weight: 700;
+        display: block;
+    }
+
+    .hero-desc {
+        font-family: var(--font-body);
+        font-size: .95rem;
+        color: var(--text-secondary);
+        line-height: 1.8;
+        max-width: 400px;
+        margin-bottom: 2rem;
+    }
+
+    .hero-cta {
+        display: inline-flex;
+        align-items: center;
+        gap: .75rem;
+        padding: 1rem 2.5rem;
+        background: var(--accent);
+        color: var(--bg-dark);
+        font-family: var(--font-heading);
+        font-size: .85rem;
+        font-weight: 700;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+        text-decoration: none;
+        border-radius: 4px;
+        transition: all .3s ease;
+    }
+
+    .hero-cta:hover {
+        background: var(--accent-hover);
+        transform: translateY(-2px);
+        box-shadow: 0 10px 30px rgba(212, 133, 61, 0.3);
+    }
+
+    .hero-location {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        margin-top: 3rem;
+        font-size: .8rem;
+        color: var(--text-muted);
+    }
+
+    .hero-image-wrap {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
+    }
+
+    .hero-product {
+        position: relative;
+        text-align: center;
+    }
+
+    .hero-product-img {
+        width: 450px;
+        height: 450px;
+        object-fit: cover;
+        border-radius: 50%;
+        box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+    }
+
+    .hero-product-badge {
+        position: absolute;
+        top: 2rem;
+        right: 0;
+        text-align: right;
+    }
+
+    .hero-product-name {
+        font-family: var(--font-heading);
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: .25rem;
+    }
+
+    .hero-product-price {
+        font-family: var(--font-heading);
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--accent);
+    }
+
+    /* ── Main Content Area ── */
+    .main-content {
+        display: grid;
+        grid-template-columns: 200px 1fr;
+        gap: 3rem;
+        padding: 4rem 2rem;
+        background: var(--bg-dark);
+    }
+
+    /* ── Sidebar Filters ── */
+    .sidebar {
+        padding-top: 1rem;
+    }
+
+    .filter-label {
+        font-family: var(--font-heading);
+        font-size: .65rem;
+        font-weight: 700;
+        letter-spacing: .15em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        margin-bottom: 1.5rem;
+    }
+
+    .filter-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .filter-item {
+        margin-bottom: .75rem;
+    }
+
+    .filter-link {
+        font-family: var(--font-heading);
+        font-size: .85rem;
+        color: var(--text-secondary);
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        transition: color .2s ease;
+        padding: .25rem 0;
+    }
+
+    .filter-link:hover,
+    .filter-link.active {
+        color: var(--accent);
+    }
+
+    .filter-link::before {
+        content: '';
+        width: 6px;
+        height: 6px;
+        background: var(--accent);
+        border-radius: 50%;
+        opacity: 0;
+        transition: opacity .2s ease;
+    }
+
+    .filter-link.active::before {
+        opacity: 1;
+    }
+
+    /* ── Section Header ── */
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 2.5rem;
+    }
+
+    .section-title {
+        font-family: var(--font-heading);
+        font-size: 1.8rem;
+        font-weight: 300;
+        color: var(--text-primary);
+        letter-spacing: .1em;
+        text-transform: uppercase;
+        margin: 0;
+        line-height: 1.2;
+    }
+
+    .section-title strong {
+        display: block;
+        font-weight: 700;
+        color: var(--accent);
+    }
+
+    .section-meta {
+        text-align: right;
+    }
+
+    .section-meta-text {
+        font-size: .75rem;
+        color: var(--text-muted);
+        max-width: 200px;
+        line-height: 1.5;
+    }
+
+    /* ── Product Grid ── */
+    .product-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1.5rem;
+    }
+
+    .product-card {
+        background: var(--bg-card);
+        border-radius: 12px;
+        overflow: hidden;
+        transition: all .3s ease;
+        position: relative;
+    }
+
+    .product-card:hover {
+        background: var(--bg-card-hover);
+        transform: translateY(-5px);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    }
+
+    .product-card.featured {
+        background: linear-gradient(135deg, #8B5A2B 0%, #A67B5B 100%);
+    }
+
+    .product-card.featured .product-name,
+    .product-card.featured .product-price,
+    .product-card.featured .product-weight {
+        color: var(--text-primary);
+    }
+
+    .product-badge {
+        position: absolute;
+        top: 1rem;
+        left: 1rem;
+        width: 36px;
+        height: 36px;
+        border: 1px solid var(--accent);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--font-heading);
+        font-size: .65rem;
+        font-weight: 700;
+        color: var(--accent);
+        text-transform: uppercase;
+    }
+
+    .product-card.featured .product-badge {
+        border-color: var(--text-primary);
+        color: var(--text-primary);
+    }
+
+    .product-img-wrap {
+        aspect-ratio: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem;
+        position: relative;
+    }
+
+    .product-img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        transition: transform .3s ease;
+    }
+
+    .product-card:hover .product-img {
+        transform: scale(1.05);
+    }
+
+    .product-info-icon {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        width: 24px;
+        height: 24px;
+        border: 1px solid var(--text-muted);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: .75rem;
+        color: var(--text-muted);
+        cursor: pointer;
+        transition: all .2s ease;
+    }
+
+    .product-info-icon:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+    }
+
+    .product-card-footer {
+        padding: 1rem 1.25rem 1.25rem;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: .5rem;
+        align-items: end;
+    }
+
+    .product-details {
+        display: flex;
+        flex-direction: column;
+        gap: .15rem;
+    }
+
+    .product-price-row {
+        display: flex;
+        align-items: center;
+        gap: .75rem;
+    }
+
+    .product-price {
+        font-family: var(--font-heading);
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .product-weight {
+        font-size: .75rem;
+        color: var(--text-muted);
+        display: flex;
+        align-items: center;
+        gap: .25rem;
+    }
+
+    .product-weight::before {
+        content: '⚖';
+        font-size: .7rem;
+    }
+
+    .product-name {
+        font-family: var(--font-heading);
+        font-size: .9rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        line-height: 1.3;
+        margin-top: .25rem;
+    }
+
+    .btn-add {
+        width: 36px;
+        height: 36px;
+        background: var(--accent);
+        border: none;
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all .2s ease;
+        font-size: 1.2rem;
+        color: var(--bg-dark);
+    }
+
+    .btn-add:hover {
+        background: var(--accent-hover);
+        transform: scale(1.1);
+    }
+
+    .btn-add.added {
+        background: #4CAF50;
+    }
+
+    /* ── Featured Product Tooltip ── */
+    .product-tooltip {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: rgba(0,0,0,0.9);
+        padding: 1rem;
+        border-radius: 8px;
+        font-size: .75rem;
+        color: var(--text-secondary);
+        max-width: 200px;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .3s ease;
+    }
+
+    .product-card:hover .product-tooltip {
+        opacity: 1;
+    }
+
+    /* ── View All Button ── */
+    .view-all-wrap {
+        display: flex;
+        justify-content: center;
+        margin-top: 3rem;
+    }
+
+    .btn-view-all {
+        padding: 1rem 3rem;
+        background: var(--accent);
+        color: var(--bg-dark);
+        font-family: var(--font-heading);
+        font-size: .8rem;
+        font-weight: 700;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+        text-decoration: none;
+        border-radius: 4px;
+        transition: all .3s ease;
+    }
+
+    .btn-view-all:hover {
+        background: var(--accent-hover);
+        transform: translateY(-2px);
+        box-shadow: 0 10px 30px rgba(212, 133, 61, 0.3);
+    }
+
+    @media (max-width: 1200px) {
+        .product-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    @media (max-width: 900px) {
+        .hero-section { grid-template-columns: 1fr; }
+        .hero-content { padding: 3rem 2rem; text-align: center; }
+        .hero-desc { margin-left: auto; margin-right: auto; }
+        .hero-product-img { width: 300px; height: 300px; }
+        .main-content { grid-template-columns: 1fr; }
+        .sidebar { display: none; }
+        .product-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 600px) {
+        .product-grid { grid-template-columns: 1fr; }
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<section class="hero">
-    <div class="card">
-        <h1>Handmade crafts from local artisans</h1>
-        <p>
-            Craft Cove connects makers and customers through curated handmade products,
-            artisan storefronts, and trusted local commerce.
+
+<!-- ── Hero Section ── -->
+<section class="hero-section">
+    <div class="hero-bg-texture"></div>
+
+    <div class="hero-content">
+        <div class="hero-eyebrow">Est. 2024 — Nairobi, Kenya</div>
+        <h1 class="hero-headline">
+            TRADITIONAL
+            <strong>ARTISAN MARKET</strong>
+        </h1>
+        <p class="hero-desc">
+            Craft Cove is dedicated to connecting you with exceptional handmade goods from East Africa's finest artisans. Each piece is crafted using traditional techniques passed down through generations.
         </p>
-        {% if not user.is_authenticated %}
-            <a class="btn btn-primary" href="{% url 'user:register' %}">Start as Artisan or Customer</a>
-        {% else %}
-            <a class="btn btn-primary" href="{% url 'user:profile' %}">Go to your profile</a>
-        {% endif %}
+        <a href="{% url 'products:list' %}" class="hero-cta">Shop Now</a>
+
+        <div class="hero-location">
+            <span>📍</span>
+            <span>Westlands, Nairobi<br>Kenya</span>
+        </div>
+    </div>
+
+    <div class="hero-image-wrap">
+        <div class="hero-product">
+            <img src="https://images.pexels.com/photos/6044198/pexels-photo-6044198.jpeg?auto=compress&w=800" 
+                 alt="Featured Handwoven Basket" class="hero-product-img">
+            <div class="hero-product-badge">
+                <div class="hero-product-name">Country Basket</div>
+                <div class="hero-product-price">KES 5,500</div>
+            </div>
+        </div>
     </div>
 </section>
+
+<!-- ── Main Content with Sidebar ── -->
+<div class="main-content">
+    <!-- ── Sidebar Filters ── -->
+    <aside class="sidebar">
+        <div class="filter-label">Filter by:</div>
+        <ul class="filter-list">
+            <li class="filter-item">
+                <a href="{% url 'products:list' %}" class="filter-link active">Daily Items</a>
+            </li>
+            <li class="filter-item">
+                <a href="{% url 'products:list' %}?category=ceramics" class="filter-link">Ceramics</a>
+            </li>
+            <li class="filter-item">
+                <a href="{% url 'products:list' %}?category=textiles" class="filter-link">Textiles</a>
+            </li>
+            <li class="filter-item">
+                <a href="{% url 'products:list' %}?category=woodwork" class="filter-link">Woodwork</a>
+            </li>
+            <li class="filter-item">
+                <a href="{% url 'products:list' %}?category=jewellery" class="filter-link">Jewellery</a>
+            </li>
+            <li class="filter-item">
+                <a href="{% url 'products:list' %}?category=specialty" class="filter-link">Specialty</a>
+            </li>
+        </ul>
+    </aside>
+
+    <!-- ── Products Section ── -->
+    <div class="products-area">
+        <div class="section-header">
+            <h2 class="section-title">
+                CUSTOMER
+                <strong>FAVOURITES</strong>
+            </h2>
+            <div class="section-meta">
+                <p class="section-meta-text">
+                    All orders for Tuesday pickup must be placed by 8pm Sunday evening
+                </p>
+            </div>
+        </div>
+
+        <div class="product-grid">
+            <!-- Product 1 -->
+            <div class="product-card">
+                <span class="product-badge">New</span>
+                <div class="product-img-wrap">
+                    <img src="https://images.pexels.com/photos/4040585/pexels-photo-4040585.jpeg?auto=compress&w=400" 
+                         alt="Ceramic Vase" class="product-img">
+                    <span class="product-info-icon">i</span>
+                </div>
+                <div class="product-card-footer">
+                    <div class="product-details">
+                        <div class="product-price-row">
+                            <span class="product-price">KES 6,000</span>
+                            <span class="product-weight">390g</span>
+                        </div>
+                        <h3 class="product-name">Whole Grain Spelt</h3>
+                    </div>
+                    <button class="btn-add">+</button>
+                </div>
+            </div>
+
+            <!-- Product 2 (Featured) -->
+            <div class="product-card featured">
+                <div class="product-img-wrap">
+                    <img src="https://images.pexels.com/photos/6044220/pexels-photo-6044220.jpeg?auto=compress&w=400" 
+                         alt="Leather Bag" class="product-img">
+                    <div class="product-tooltip">
+                        Ingredients: organic whole grain flour, filtered water, organic oats, organic millet, organic barley, filtered water, yeast, salt
+                    </div>
+                </div>
+                <div class="product-card-footer">
+                    <div class="product-details">
+                        <div class="product-price-row">
+                            <span class="product-price">KES 6,000</span>
+                            <span class="product-weight">300g</span>
+                        </div>
+                        <h3 class="product-name">Mt Ida Multigrain</h3>
+                    </div>
+                    <button class="btn-add added">✓</button>
+                </div>
+            </div>
+
+            <!-- Product 3 -->
+            <div class="product-card">
+                <span class="product-badge">Hot</span>
+                <div class="product-img-wrap">
+                    <img src="https://images.pexels.com/photos/4207892/pexels-photo-4207892.jpeg?auto=compress&w=400" 
+                         alt="Ceramic Bowl" class="product-img">
+                    <span class="product-info-icon">i</span>
+                </div>
+                <div class="product-card-footer">
+                    <div class="product-details">
+                        <div class="product-price-row">
+                            <span class="product-price">KES 5,000</span>
+                            <span class="product-weight">420g</span>
+                        </div>
+                        <h3 class="product-name">Four Seed Whole Wheat</h3>
+                    </div>
+                    <button class="btn-add">+</button>
+                </div>
+            </div>
+
+            <!-- Product 4 -->
+            <div class="product-card">
+                <div class="product-img-wrap">
+                    <img src="https://images.pexels.com/photos/5370706/pexels-photo-5370706.jpeg?auto=compress&w=400" 
+                         alt="Jewellery" class="product-img">
+                    <span class="product-info-icon">i</span>
+                </div>
+                <div class="product-card-footer">
+                    <div class="product-details">
+                        <div class="product-price-row">
+                            <span class="product-price">KES 3,000</span>
+                            <span class="product-weight">100g</span>
+                        </div>
+                        <h3 class="product-name">Bagel Multigrain</h3>
+                    </div>
+                    <button class="btn-add">+</button>
+                </div>
+            </div>
+
+            <!-- Product 5 -->
+            <div class="product-card">
+                <div class="product-img-wrap">
+                    <img src="https://images.pexels.com/photos/6044266/pexels-photo-6044266.jpeg?auto=compress&w=400" 
+                         alt="Wooden Craft" class="product-img">
+                    <span class="product-info-icon">i</span>
+                </div>
+                <div class="product-card-footer">
+                    <div class="product-details">
+                        <div class="product-price-row">
+                            <span class="product-price">KES 3,000</span>
+                            <span class="product-weight">100g</span>
+                        </div>
+                        <h3 class="product-name">Bagel Sesame</h3>
+                    </div>
+                    <button class="btn-add">+</button>
+                </div>
+            </div>
+
+            <!-- Product 6 -->
+            <div class="product-card">
+                <div class="product-img-wrap">
+                    <img src="https://images.pexels.com/photos/4040650/pexels-photo-4040650.jpeg?auto=compress&w=400" 
+                         alt="Home Decor" class="product-img">
+                    <span class="product-info-icon">i</span>
+                </div>
+                <div class="product-card-footer">
+                    <div class="product-details">
+                        <div class="product-price-row">
+                            <span class="product-price">KES 6,000</span>
+                            <span class="product-weight">130g</span>
+                        </div>
+                        <h3 class="product-name">Puff Pastry</h3>
+                    </div>
+                    <button class="btn-add">+</button>
+                </div>
+            </div>
+
+            <!-- Product 7 -->
+            <div class="product-card">
+                <div class="product-img-wrap">
+                    <img src="https://images.pexels.com/photos/5825578/pexels-photo-5825578.jpeg?auto=compress&w=400" 
+                         alt="Textile" class="product-img">
+                    <span class="product-info-icon">i</span>
+                </div>
+                <div class="product-card-footer">
+                    <div class="product-details">
+                        <div class="product-price-row">
+                            <span class="product-price">KES 6,000</span>
+                            <span class="product-weight">280g</span>
+                        </div>
+                        <h3 class="product-name">French Baguette</h3>
+                    </div>
+                    <button class="btn-add">+</button>
+                </div>
+            </div>
+
+            <!-- Product 8 -->
+            <div class="product-card">
+                <div class="product-img-wrap">
+                    <img src="https://images.pexels.com/photos/1727684/pexels-photo-1727684.jpeg?auto=compress&w=400" 
+                         alt="Basket" class="product-img">
+                    <span class="product-info-icon">i</span>
+                </div>
+                <div class="product-card-footer">
+                    <div class="product-details">
+                        <div class="product-price-row">
+                            <span class="product-price">KES 6,000</span>
+                            <span class="product-weight">130g</span>
+                        </div>
+                        <h3 class="product-name">Puff Pastry</h3>
+                    </div>
+                    <button class="btn-add">+</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="view-all-wrap">
+            <a href="{% url 'products:list' %}" class="btn-view-all">View All</a>
+        </div>
+    </div>
+</div>
+
 {% endblock %}

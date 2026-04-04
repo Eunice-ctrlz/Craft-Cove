@@ -95,13 +95,15 @@
 
         /* ── Main Navbar ── */
         .nav {
-            background: transparent;
-            position: absolute;
-            top: 50px;
+            background: rgba(13, 13, 13, 0.95); /* matching --bg-dark with slight transparency */
+            position: sticky;
+            top: 0;
             left: 0;
             right: 0;
-            z-index: 100;
+            z-index: 1000;
             padding: 1rem 0;
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(10px);
         }
         .nav-inner {
             display: flex;
@@ -110,6 +112,7 @@
             max-width: 1400px;
             margin: 0 auto;
             padding: 0 2rem;
+            flex-wrap: nowrap; /* prevent overlap by keeping in row */
         }
         .brand {
             font-family: var(--font-heading);
@@ -121,6 +124,7 @@
             display: flex;
             align-items: center;
             gap: .75rem;
+            white-space: nowrap;
         }
         .brand-icon {
             width: 40px;
@@ -209,6 +213,56 @@
             color: var(--bg-dark);
             box-shadow: 0 10px 30px rgba(212, 133, 61, 0.3);
         }
+
+        /* ── Search Modal ── */
+        .search-modal {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            z-index: 2000;
+        }
+        .search-modal-backdrop {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(5px);
+        }
+        .search-modal-content {
+            position: relative;
+            background: var(--bg-card);
+            border-radius: 8px;
+            max-width: 600px;
+            margin: 100px auto 0;
+            padding: 1.5rem;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            border: 1px solid var(--border);
+            width: 90%;
+        }
+        .search-form { display: flex; gap: 0.5rem; }
+        .search-form input {
+            flex: 1;
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            font-family: var(--font-body);
+            font-size: 1rem;
+            padding: 0.75rem 1rem;
+            border-radius: 4px;
+            outline: none;
+        }
+        .search-form input:focus { border-color: var(--accent); }
+        .search-results { margin-top: 1rem; max-height: 50vh; overflow-y: auto; }
+        .search-result-item {
+            display: block;
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--border);
+            text-decoration: none;
+            transition: background var(--ease);
+        }
+        .search-result-item:last-child { border-bottom: none; }
+        .search-result-item:hover { background: var(--bg-dark); }
+        .search-result-name { color: var(--text-primary); font-family: var(--font-heading); font-weight: 600; }
+        .search-result-meta { color: var(--text-secondary); font-size: 0.8rem; margin-top: 0.25rem; }
+        .search-result-empty { padding: 1rem; text-align: center; color: var(--text-muted); }
 
         /* ── Main Content ── */
         main.container {
@@ -318,11 +372,63 @@
         @media (max-width: 900px) {
             .top-bar-nav { display: none; }
             .footer-inner { grid-template-columns: 1fr 1fr; gap: 2rem; }
-            .nav { position: relative; top: 0; background: var(--bg-dark); }
+            .nav { position: relative; top: 0; background: var(--bg-dark); border-bottom: none; }
         }
         @media (max-width: 600px) {
             .footer-inner { grid-template-columns: 1fr; }
             .footer-bottom { flex-direction: column; gap: 1rem; text-align: center; }
+            
+            /* Bottom Nav adjustments. Header retains "brand", nav icons go bottom */
+            .nav {
+                position: fixed;
+                bottom: 0;
+                top: auto;
+                background: rgba(13, 13, 13, 0.98);
+                padding: 0.5rem 0;
+                border-top: 1px solid var(--border);
+                border-bottom: none;
+                z-index: 1000;
+            }
+            .nav-inner {
+                flex-direction: row;
+                justify-content: space-around;
+                padding: 0 1rem;
+            }
+            .brand {
+                display: none; /* Hide brand from bottom nav. Ideally we move it somewhere else but for just making nav bottom it's hidden */
+            }
+            /* Instead of removing the brand entirely on mobile, we'll keep the top brand in an extra header container */
+            
+            .nav-right {
+                width: 100%;
+                justify-content: space-around;
+                gap: 0;
+            }
+            body {
+                padding-bottom: 70px; /* Space for bottom nav */
+                padding-top: 70px; /* Space for mobile top nav */
+            }
+            .mobile-top-header {
+                display: block !important;
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                background: rgba(13, 13, 13, 0.98);
+                border-bottom: 1px solid var(--border);
+                z-index: 1000;
+                backdrop-filter: blur(10px);
+            }
+            .mobile-top-header-inner {
+                display: flex;
+                align-items: center;
+                padding: 1rem;
+                width: 100%;
+            }
+            .mobile-top-header .brand {
+                display: flex; /* Override the default hiding from `.brand` */
+            }
+            .hide-on-mobile { display: none !important; }
         }
     </style>
     {% block extra_css %}{% endblock %}
@@ -330,38 +436,59 @@
 </head>
 <body>
 
-    {% block navbar %}
-    <!-- ── Top Bar ── -->
-    <div class="top-bar">
-        <div class="top-bar-inner">
-            <span class="top-bar-contact">+254 712 345 678</span>
-            <nav class="top-bar-nav">
-                <a href="#" class="top-bar-link">About us</a>
-                <a href="#" class="top-bar-link">Delivery</a>
-                <a href="#" class="top-bar-link">Locations</a>
-                <a href="#" class="top-bar-link">Contacts</a>
-            </nav>
+    <!-- ── Mobile Top Header (only visible on mobile) ── -->
+    <div class="mobile-top-header" style="display: none;">
+        <div class="mobile-top-header-inner">
+            <a class="brand" href="{% url 'user:home' %}" style="justify-content: flex-start; flex: 1;">
+                <span class="brand-icon">◆</span>
+                <span style="white-space: nowrap;">CRAFT COVE</span>
+            </a>
+            <!-- Mobile Top Search Icon -->
+            <button class="nav-icon-btn nav-search-btn" aria-label="Search" title="Search" style="margin-left: auto;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            </button>
         </div>
     </div>
+
+    {% block navbar %}
 
     <!-- ── Main Nav ── -->
     <nav class="nav" aria-label="Main navigation">
         <div class="nav-inner">
             <a class="brand" href="{% url 'user:home' %}">
                 <span class="brand-icon">◆</span>
-                CRAFT COVE
+                <span style="white-space: nowrap;">CRAFT COVE</span>
             </a>
             <div class="nav-right">
-                <button class="nav-icon-btn" aria-label="Search">🔍</button>
-                <a href="{% url 'user:profile' %}" class="nav-icon-btn" aria-label="Account">👤</a>
-                <a href="{% url 'orders:cart' %}" class="nav-icon-btn" aria-label="Cart">
-                    🛒
+                <button class="nav-icon-btn nav-search-btn hide-on-mobile" aria-label="Search" title="Search">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                </button>
+                <a href="{% url 'products:wishlist' %}" class="nav-icon-btn" aria-label="Wishlist" title="Wishlist">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                </a>
+                <a href="{% url 'user:profile' %}" class="nav-icon-btn" aria-label="Account" title="Profile">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                </a>
+                <a href="{% url 'orders:cart' %}" class="nav-icon-btn" aria-label="Cart" title="Cart">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
                     <span class="nav-icon-badge">2</span>
                 </a>
             </div>
         </div>
     </nav>
     {% endblock %}
+
+    <!-- ── Search Modal ── -->
+    <div class="search-modal" id="searchModal" style="display: none;">
+        <div class="search-modal-backdrop" onclick="closeSearch()"></div>
+        <div class="search-modal-content">
+            <form action="{% url 'products:list' %}" method="GET" class="search-form">
+                <input type="text" name="q" id="searchInput" placeholder="Search crafts, artisans, categories..." autocomplete="off">
+                <button type="submit" class="btn btn-primary" style="padding: 0.5rem 1rem;">Search</button>
+            </form>
+            <div id="searchResults" class="search-results"></div>
+        </div>
+    </div>
 
     <!-- ── Main Content ── -->
     <main class="container">
@@ -424,5 +551,63 @@
         </div>
     </footer>
 
+    {% block extra_js %}{% endblock %}
+
+    <script>
+        // Search Modal Logic
+        function openSearch() {
+            const modal = document.getElementById('searchModal');
+            modal.style.display = 'block';
+            document.body.style.overflow = 'hidden';
+            setTimeout(() => document.getElementById('searchInput').focus(), 100);
+        }
+        function closeSearch() {
+            const modal = document.getElementById('searchModal');
+            modal.style.display = 'none';
+            document.body.style.overflow = '';
+        }
+
+        document.querySelectorAll('.nav-search-btn').forEach(btn => {
+            btn.addEventListener('click', openSearch);
+        });
+
+        // AI-Generated Smart Search
+        const searchInput = document.getElementById('searchInput');
+        const searchResults = document.getElementById('searchResults');
+        let searchTimeout;
+
+        searchInput.addEventListener('input', function() {
+            clearTimeout(searchTimeout);
+            const query = this.value.trim();
+            
+            if (query.length < 2) {
+                searchResults.innerHTML = '';
+                return;
+            }
+            
+            // Show loading or typing ...
+            searchResults.innerHTML = '<div class="search-result-empty">Finding probable matches...</div>';
+
+            searchTimeout = setTimeout(() => {
+                fetch(`/products/smart-search/?q=${encodeURIComponent(query)}`)
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.ok && data.results.length > 0) {
+                            searchResults.innerHTML = data.results.map(item => `
+                                <a href="/products/${item.slug}/" class="search-result-item">
+                                    <div class="search-result-name">${item.name}</div>
+                                    <div class="search-result-meta">by ${item.artisan} • Kes ${item.price}</div>
+                                </a>
+                            `).join('');
+                        } else {
+                            searchResults.innerHTML = '<div class="search-result-empty">No exact matches found. Try another term!</div>';
+                        }
+                    })
+                    .catch(err => {
+                        searchResults.innerHTML = '<div class="search-result-empty">Error loading results. Please try again.</div>';
+                    });
+            }, 300); // Wait 300ms after user stops typing
+        });
+    </script>
 </body>
 </html>
